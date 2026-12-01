@@ -181,7 +181,7 @@
                     From a WSL Ubuntu terminal, run the following commands:
                 </p>
                 <pre><code class="language-bash">    sudo apt install unzip
-    curl -s https://ohmyposh.dev/install.sh | sudo bash -s</code></pre>
+    curl -s https://ohmyposh.dev/install.sh | bash</code></pre>
                 <p>
                     Now, copy the contents of <a href="https://github.com/MarkPollard/Tools.Settings_Profiles/blob/main/.ohmy.theme.omp.json" target="_blank">my 
                     theme</a> into a file in your home directory and save it.
@@ -190,7 +190,8 @@
                 <p>
                     Next, configure oh-my-posh to be loaded in your .bashrc and .profile. Add the line:
                 </p>
-                <pre><code class="language-bash">    eval "$(oh-my-posh init bash --config ~/.ohmy.theme.omp.json)"</code></pre>
+                <pre><code class="language-bash">    export PATH=$PATH:/$HOME/.local/bin
+    eval "$(oh-my-posh init bash --config ~/.ohmy.theme.omp.json)"</code></pre>
                 <p>
                     You'll need to install kubectl if you dont already have it installed and configured.
                 </p>
