@@ -1,0 +1,176 @@
+<article class="container pt-10 pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <h1 class="pb-3">Mac theme on Ubuntu</h1>
+
+            <p>
+                I wanted the compact dock and Finder-style sidebar of a Mac on my Ubuntu workstation.
+                WhiteSur gave me both. The trickier part was switching to dark mode in the evening.
+                GNOME's Dark Style toggle could change the wallpaper while the Shell menus and the
+                stylesheet loaded by Files were still set to light. I wanted one command to change the lot.
+            </p>
+            <pre><code class="language-bash">mac-theme dark
+mac-theme light</code></pre>
+            <p>
+                I built this on Ubuntu 26.04.1 LTS with GNOME Shell 50.1 running on Wayland.
+                Everything below runs as the desktop user. I kept Ubuntu's Yaru login screen
+                and the window controls on the right.
+            </p>
+
+            <h2 class="h4 mt-4">Build both WhiteSur themes</h2>
+            <p>
+                I enabled <strong>User Themes</strong> in Extension Manager so GNOME Shell could load
+                a theme from my home directory. The prebuilt archives in the
+                <a href="https://github.com/vinceliuice/WhiteSur-gtk-theme">WhiteSur GTK project</a>
+                were labelled for GNOME 48, so I built from source on GNOME 50. I unpacked the build
+                tools into a temporary directory for this machine. With the project's build dependencies
+                on your path, these are the options to reproduce the two variants and the Mojave layout in Files.
+            </p>
+            <pre><code class="language-bash">gnome-shell --version
+mkdir -p ~/.local/share/{themes,icons,backgrounds} ~/.local/bin
+git clone https://github.com/vinceliuice/WhiteSur-gtk-theme.git
+(
+    cd WhiteSur-gtk-theme &amp;&amp; git checkout --detach d578265 &amp;&amp;
+    ./install.sh -d "$HOME/.local/share/themes" -o normal -N mojave
+)</code></pre>
+            <p>
+                I also installed the <a href="https://github.com/vinceliuice/WhiteSur-icon-theme">icons</a>
+                (<code>73d8040</code>) and <a href="https://github.com/vinceliuice/WhiteSur-cursors">cursors</a>
+                (<code>e190baf</code>) with each project's <code>./install.sh</code> as my regular user.
+                The names matter here. The GTK themes end in <code>Light</code> and <code>Dark</code>,
+                while the icon folders end in lowercase <code>light</code> and <code>dark</code>.
+            </p>
+
+            <h2 class="h4 mt-4">Set up the dock and wallpapers once</h2>
+            <p>
+                I used Ubuntu Dock, turned off the full-width panel and set the icons to 48 pixels.
+                I originally let the dock hide when a window needed the space. I now keep it fixed, with Trash and mounted drives handy.
+                The cursor stays the same in both modes.
+            </p>
+            <pre><code class="language-bash">dock=org.gnome.shell.extensions.dash-to-dock
+gsettings set "$dock" dock-position BOTTOM
+gsettings set "$dock" extend-height false
+gsettings set "$dock" dock-fixed true
+gsettings set "$dock" autohide true
+gsettings set "$dock" intellihide true
+gsettings set "$dock" dash-max-icon-size 48
+gsettings set "$dock" show-trash true
+gsettings set "$dock" show-mounts true
+gsettings set org.gnome.desktop.interface cursor-theme WhiteSur-cursors</code></pre>
+            <p>
+                I copied the light and dark 4K JPEGs from
+                <a href="https://github.com/vinceliuice/WhiteSur-wallpapers">WhiteSur wallpapers</a>
+                (<code>5c1d7ca</code>) into <code>~/.local/share/backgrounds/</code> with the names below.
+                GNOME remembers a separate picture for each colour preference. I now use the same
+                Tahoe Beach Dusk image in both slots, so the background stays put when the menus change.
+                To have the wallpaper switch too, use my original pair.
+            </p>
+            <pre><code class="language-bash">pictures="file://$HOME/.local/share/backgrounds"
+gsettings set org.gnome.desktop.background picture-uri "$pictures/WhiteSur-light.jpg"
+gsettings set org.gnome.desktop.background picture-uri-dark "$pictures/WhiteSur-dark.jpg"</code></pre>
+
+            <h2 class="h4 mt-4">Give GTK4 a stylesheet to switch</h2>
+            <p>
+                Changing the GTK theme name alone left some libadwaita windows behind.
+                WhiteSur put <em>both</em> libadwaita stylesheets and their shared artwork in the
+                Dark theme directory. I linked those files into GTK4's configuration directory,
+                then made <code>gtk.css</code> a link I could point at either version.
+                The lowercase <code>gtk-dark.css</code> link always points to the dark version.
+            </p>
+            <p>
+                This is a one-time setup for a profile without existing overrides.
+                The checks stop before replacing any custom CSS or assets. If you already have
+                overrides, back them up and review them first.
+            </p>
+            <pre><code class="language-bash">(
+    set -eu
+    src="$HOME/.local/share/themes/WhiteSur-Dark/libadwaita"
+    dest="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0"
+    mkdir -p "$dest"
+    cd "$dest"
+    for item in assets windows-assets gtk-Light.css gtk-Dark.css gtk.css gtk-dark.css; do
+        if [[ -e "$item" || -L "$item" ]]; then
+            echo "Already exists: $dest/$item" &gt;&amp;2
+            exit 1
+        fi
+    done
+    for item in assets windows-assets gtk-Light.css gtk-Dark.css; do
+        test -r "$src/$item"
+    done
+    for item in assets windows-assets gtk-Light.css gtk-Dark.css; do
+        ln -sT "$src/$item" "$item"
+    done
+    ln -sT gtk-Dark.css gtk-dark.css
+    ln -sT gtk-Light.css gtk.css
+)</code></pre>
+            <p>
+                One snag in this build was a missing comma after <code>black 6%</code> in eight
+                <code>color-mix()</code> expressions in the light libadwaita CSS. I corrected those
+                and the matching light GTK4 stylesheet under <code>WhiteSur-Light/gtk-4.0/</code>.
+                One corrected value was <code>color-mix(in srgb, black 6%, #2E7CF7)</code>.
+                Both variants then passed GTK4's CSS parser. I'd check again after a rebuild.
+            </p>
+
+            <h2 class="h4 mt-4">Put the switch behind one command</h2>
+            <p>
+                I saved this as <code>~/.local/bin/mac-theme</code>. The argument selects the icon suffix,
+                and Bash strips <code>WhiteSur-</code> from the theme name to get the matching CSS filename.
+                The script checks the target and refuses to overwrite a regular <code>gtk.css</code> file.
+            </p>
+            <pre><code class="language-bash">#!/usr/bin/env bash
+set -euo pipefail
+
+case ${1:-} in
+  light) scheme=default; theme=WhiteSur-Light ;;
+  dark) scheme=prefer-dark; theme=WhiteSur-Dark ;;
+  *) echo "Usage: mac-theme light|dark" &gt;&amp;2; exit 2 ;;
+esac
+
+gtk4="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0"
+stylesheet="gtk-${theme#WhiteSur-}.css"
+if [[ ! -r "$gtk4/$stylesheet" || ! -L "$gtk4/gtk.css" ]]; then
+  echo "The WhiteSur GTK4 override is missing or has been replaced." &gt;&amp;2
+  exit 1
+fi
+
+ln -sfnT "$stylesheet" "$gtk4/gtk.css"
+gsettings set org.gnome.desktop.interface gtk-theme "$theme"
+gsettings set org.gnome.shell.extensions.user-theme name "$theme"
+gsettings set org.gnome.desktop.interface icon-theme "WhiteSur-$1"
+gsettings set org.gnome.desktop.interface color-scheme "$scheme"
+
+# Let Blur my Shell select its Overview preset from the same color preference.
+blur_schemas="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/blur-my-shell@@aunetx/schemas"
+overview_schema=org.gnome.shell.extensions.blur-my-shell.overview
+if GSETTINGS_SCHEMA_DIR="$blur_schemas" gsettings range "$overview_schema" pipeline-auto-mode &gt;/dev/null 2&gt;&amp;1; then
+  GSETTINGS_SCHEMA_DIR="$blur_schemas" gsettings set "$overview_schema" pipeline-auto-mode true
+fi</code></pre>
+            <p>
+                GNOME uses <code>picture-uri</code> for <code>default</code> and <code>picture-uri-dark</code>
+                for <code>prefer-dark</code>. The last block lets Blur my Shell follow that preference for the Show Apps
+                background. It skips the setting if the extension doesn't provide it. I also enabled the
+                Compiz alike magic lamp effect for minimising windows. Both effects are optional.
+            </p>
+
+            <h2 class="h4 mt-4">Check the result in Files and the Shell</h2>
+            <pre><code class="language-bash">chmod +x ~/.local/bin/mac-theme
+~/.local/bin/mac-theme dark
+readlink "${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0/gtk.css"
+gsettings get org.gnome.shell.extensions.user-theme name
+gsettings get org.gnome.desktop.interface icon-theme
+gsettings get org.gnome.desktop.interface color-scheme</code></pre>
+            <p>
+                In dark mode I expect <code>gtk-Dark.css</code>, <code>WhiteSur-Dark</code>,
+                <code>WhiteSur-dark</code> and <code>prefer-dark</code>, in that order.
+                I open the top-right menu and a Files window, then run <code>~/.local/bin/mac-theme light</code>
+                and check them again. If a window keeps the old colours, quit the application completely
+                and reopen it so it reads the new stylesheet.
+            </p>
+            <p>
+                With <code>~/.local/bin</code> on my path, I use <code>mac-theme light</code> or
+                <code>mac-theme dark</code> from any terminal. If I use Quick Settings out of habit,
+                running the command again brings the icons, menus and apps back into sync.
+            </p>
+        </div>
+    </div>
+</article>
