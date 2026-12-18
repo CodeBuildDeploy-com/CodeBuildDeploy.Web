@@ -1,4 +1,8 @@
-﻿<nav class="js-mega-menu navbar-nav-wrap">
+@inject CodeBuildDeploy.Repositories.BlogNavigation Navigation
+@{
+    var sections = await Navigation.GetSectionsAsync(Context.RequestAborted);
+}
+<nav class="js-mega-menu navbar-nav-wrap">
 
     <!-- Logo -->
     <a asp-area="" asp-page="/Index" class="navbar-brand" aria-label="CBD">
@@ -21,145 +25,42 @@
     <div class="collapse navbar-collapse" id="navbarNavDropdown">
         <ul class="navbar-nav nav-pills">
 
-            <!-- Software Delivery -->
-            <li class="hs-has-mega-menu nav-item"
-                data-hs-mega-menu-item-options='{
-                  "desktop": {
-                    "maxWidth": "40rem"
-                  }
-                }'>
-                <a id="sdMegaMenu" class="hs-mega-menu-invoker nav-link dropdown-toggle " aria-current="page" href="#" role="button" aria-expanded="false">Software Delivery</a>
-
-                <!-- Mega Menu -->
-                <div class="hs-mega-menu dropdown-menu" aria-labelledby="sdMegaMenu" style="min-width: 25rem;">
-                    <!-- Main Content -->
-                    <div class="row">
-                        <div class="col-lg d-none d-lg-block">
-                            <div class="d-flex align-items-start flex-column bg-light rounded-3 h-100 p-4">
-                                <span class="fs-3 fw-bold d-block mb-1">Software Delivery</span>
-                                <p class="text-body">
-                                    Articles talking about how we like to deliver software here at CodeBuildDeploy,
-                                    using the CodeBuildDeploy software as an example / POC delivery project.
-                                </p>
-                                <p class="text-body">
-                                    Includes key areas and concepts such as Continuous Delivery, DevOps Cultures, Automation, Continuous Improvement, Software Engineering Practices and all things Software Delivery.
-                                </p>
+            @for (var index = 0; index < sections.Length; index++)
+            {
+                var category = sections[index];
+                var menuId = $"blogMegaMenu{index}";
+                <li class="hs-has-mega-menu nav-item position-relative"
+                    data-hs-mega-menu-item-options='{"desktop":{"position":"@(index == 0 ? "left" : "right")","maxWidth":"40rem"}}'>
+                    <a id="@menuId" class="hs-mega-menu-invoker nav-link dropdown-toggle" href="#" role="button" aria-expanded="false">@category.Name</a>
+                    <div class="hs-mega-menu dropdown-menu" aria-labelledby="@menuId" style="min-width: 32rem;">
+                        <div class="row">
+                            <div class="col-lg-6 d-none d-lg-block">
+                                <div class="d-flex align-items-start flex-column bg-light rounded-3 h-100 p-4">
+                                    <span class="fs-3 fw-bold d-block mb-1">@category.Name</span>
+                                    @foreach (var paragraph in category.Description.ReplaceLineEndings("\n").Split("\n\n", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                                    {
+                                        <p class="text-body">@paragraph</p>
+                                    }
+                                </div>
                             </div>
-                        </div>
-
-                        <div class="col-sm">
-                            <div class="navbar-dropdown-menu-inner">
-                                <a class="dropdown-item " asp-area="" asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="devops-cli-azenvs">
-                                    <i class="bi-arrow-right-square"></i> &nbsp;Azure Envs CLI container <span class="badge text-primary">New</span>
-                                </a>
-                                <a class="dropdown-item " asp-area="" asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="ZeroBugs">
-                                    <i class="bi-arrow-right-square"></i> &nbsp;Zero Bugs <span class="badge text-primary">New</span>
-                                </a>
-                                <a class="dropdown-item " asp-area="" asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="TrunkBasedDev">
-                                    <i class="bi-arrow-right-square"></i> &nbsp;Trunk Based Development <span class="badge text-primary">Updated</span>
-                                </a>
+                            <div class="col-12 col-lg-6">
+                                <div class="navbar-dropdown-menu-inner">
+                                    @foreach (var article in category.Articles)
+                                    {
+                                        <a class="dropdown-item text-wrap" asp-area="" asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="@article.UrlSlug">
+                                            <i class="bi-arrow-right-square"></i> &nbsp;@article.Title
+                                            @if (article.Badge != null)
+                                            {
+                                                <span class="badge text-primary">@article.Badge</span>
+                                            }
+                                        </a>
+                                    }
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <!-- End Main Content -->
-                </div>
-                <!-- End Mega Menu -->
-            </li>
-            <!-- End Software Delivery -->
-
-            <!-- HomeLab Setup -->
-            <li class="hs-has-mega-menu nav-item"
-                data-hs-mega-menu-item-options='{
-                  "desktop": {
-                    "maxWidth": "40rem"
-                  }
-                }'>
-                <a id="homeLabMegaMenu" class="hs-mega-menu-invoker nav-link dropdown-toggle" href="#" role="button" aria-expanded="false">HomeLab Setup</a>
-                <div class="hs-mega-menu dropdown-menu" aria-labelledby="homeLabMegaMenu" style="min-width: 32rem;">
-                    <div class="row">
-                        <div class="col-lg-6 d-none d-lg-block">
-                            <div class="d-flex align-items-start flex-column bg-light rounded-3 h-100 p-4">
-                                <span class="fs-3 fw-bold d-block mb-1">HomeLab Setup</span>
-                                <p class="text-body">
-                                    Working from home is a big part of software delivery today. A HomeLab gives me a place to try out the tools and practices I use to build, deploy and run software.
-                                </p>
-                                <p class="text-body">
-                                    Here’s how I set up my network, run development environments on Proxmox and connect the lab to Azure for CodeBuildDeploy.
-                                </p>
-                            </div>
-                        </div>
-                        <div class="col-12 col-lg-6">
-                            <div class="navbar-dropdown-menu-inner">
-                                <a class="dropdown-item" asp-area="" asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="homelab-network-and-edge">
-                                    <i class="bi-arrow-right-square"></i> &nbsp;Network and edge
-                                </a>
-                                <a class="dropdown-item" asp-area="" asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="homelab-azure-infrastructure">
-                                    <i class="bi-arrow-right-square"></i> &nbsp;Azure Infrastructure
-                                </a>
-                                <a class="dropdown-item" asp-area="" asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="homelab-proxmox-cluster">
-                                    <i class="bi-arrow-right-square"></i> &nbsp;Proxmox cluster
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </li>
-            <!-- End HomeLab Setup -->
-
-            <!-- Workstation Setup -->
-            <li class="hs-has-mega-menu nav-item position-relative"
-                data-hs-mega-menu-item-options='{
-                  "desktop": {
-                    "position": "right",
-                    "maxWidth": "40rem"
-                  }
-                }'>
-                <a id="wsMegaMenu" class="hs-mega-menu-invoker nav-link dropdown-toggle " aria-current="page" href="#" role="button" aria-expanded="false">Workstation Setup</a>
-
-                <!-- Mega Menu -->
-                <div class="hs-mega-menu dropdown-menu" aria-labelledby="wsMegaMenu" style="min-width: 32rem;">
-                    <!-- Main Content -->
-                    <div class="row">
-                        <div class="col-lg-6 d-none d-lg-block">
-                            <div class="d-flex align-items-start flex-column bg-light rounded-3 h-100 p-4">
-                                <span class="fs-3 fw-bold d-block mb-1">Workstation Setup</span>
-                                <p class="text-body">
-                                    An engineers workstation setup is an imperative part of their capability to deliver software effectively, comfortably and productively.
-                                </p>
-                                <p class="text-body">
-                                    This section details the setups of the CodeBuildDeploy family. It includes articles on how to setup tools that we find useful.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="col-12 col-lg-6">
-                            <div class="navbar-dropdown-menu-inner">
-                                <a class="dropdown-item " asp-area="" asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="mac-theme-on-ubuntu">
-                                    <i class="bi-arrow-right-square"></i> &nbsp;Mac theme on Ubuntu <span class="badge text-primary">New</span>
-                                </a>
-                                <a class="dropdown-item " asp-area="" asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="MyShell">
-                                    <i class="bi-arrow-right-square"></i> &nbsp;Oh MY Shell <span class="badge text-primary">New</span>
-                                </a>
-                                <a class="dropdown-item " asp-area="" asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="WslAnsible">
-                                    <i class="bi-arrow-right-square"></i> &nbsp;Ansible on WSL <span class="badge text-primary">Updated</span>
-                                </a>
-                                <a class="dropdown-item " asp-area="" asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="WSLInterop">
-                                    <i class="bi-arrow-right-square"></i> &nbsp;WSL Interop <span class="badge text-primary">Updated</span>
-                                </a>
-                                <a class="dropdown-item " asp-area="" asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="PowerShellRemoting">
-                                    <i class="bi-arrow-right-square"></i> &nbsp;PowerShell Remoting
-                                </a>
-                                <a class="dropdown-item " asp-area="" asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="tools">
-                                    <i class="bi-arrow-right-square"></i> &nbsp;Tools
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- End Main Content -->
-                </div>
-                <!-- End Mega Menu -->
-            </li>
-            <!-- End Workstation Setup -->
+                </li>
+            }
 
             <!-- About -->
             <li class="hs-has-mega-menu nav-item position-relative"
@@ -205,7 +106,7 @@
 
             <!-- Account -->
             @{
-                Html.RenderPartial("_LoginPartial");
+                await Html.RenderPartialAsync("_LoginPartial");
             }
             <!-- End Account -->
         </ul>

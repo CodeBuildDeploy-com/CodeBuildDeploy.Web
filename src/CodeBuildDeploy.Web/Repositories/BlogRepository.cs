@@ -5,6 +5,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 using System.Threading.Tasks;
 
 using CodeBuildDeploy.Models;
@@ -38,10 +39,10 @@ namespace CodeBuildDeploy.Repositories
             throw new HttpRequestException($"Error calling {uri}, Status Code {responseMessage.StatusCode}");
         }
 
-        public async Task<IList<Post>> AllPostsAsync()
+        public async Task<IList<Post>> AllPostsAsync(CancellationToken cancellationToken = default)
         {
             var uri = "api/Blog/GetAllPosts";
-            using var responseMessage = await CallBlogsService(uri);
+            using var responseMessage = await CallBlogsService(uri, cancellationToken);
             if (responseMessage.IsSuccessStatusCode)
             {
                 return await Deserialize<IList<Post>>(await responseMessage.Content.ReadAsStreamAsync());
@@ -83,11 +84,11 @@ namespace CodeBuildDeploy.Repositories
         }
 
         private async Task<HttpResponseMessage> CallBlogsService(
-            string endpointUri)
+            string endpointUri, CancellationToken cancellationToken = default)
         {
             using var client = _httpClientFactory.CreateClient(ClientName);
 
-            return await client.GetAsync(endpointUri);
+            return await client.GetAsync(endpointUri, cancellationToken);
         }
 
         private async ValueTask<TResponse> Deserialize<TResponse>(

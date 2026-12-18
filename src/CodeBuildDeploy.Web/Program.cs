@@ -80,6 +80,8 @@ static async Task ConfigureServicesAsync(WebApplicationBuilder builder)
 
     builder.Services.AddRazorPages();
     builder.Services.AddTransient<IBlogRepository, BlogRepository>();
+    builder.Services.AddSingleton(TimeProvider.System);
+    builder.Services.AddSingleton<BlogNavigation>();
     builder.Services.AddHttpClient(BlogRepository.ClientName, client =>
     {
         var blogsEndpointUri = builder.Configuration.GetSection("BlogsEndpointUrl").Get<string>() ?? "http://blogs/";
