@@ -32,7 +32,7 @@
                             {
                                 <span class="badge bg-dark text-white">@article.Badge</span>
                             }
-                            <p class="card-text text-uppercase text-black-50 small">@article.Date.ToString("d MMMM yyyy", CultureInfo.InvariantCulture)</p>
+                            <p class="card-text text-uppercase text-black-50 small">@post.PostedOn.ToString("d MMMM yyyy", CultureInfo.InvariantCulture)</p>
                             <h4>@post.Title</h4>
                             <p class="card-text">@post.Description</p>
                         </div>
