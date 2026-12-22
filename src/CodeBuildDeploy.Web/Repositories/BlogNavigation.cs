@@ -12,6 +12,7 @@ namespace CodeBuildDeploy.Repositories;
 
 public sealed record NavigationArticle(string Title, string UrlSlug, string? Badge);
 public sealed record NavigationSection(string Name, string Description, NavigationArticle[] Articles);
+public sealed record RecentArticle(Post Post, DateTime Date, string? Badge);
 
 public sealed class BlogNavigation(IBlogRepository repository, TimeProvider clock, ILogger<BlogNavigation> logger)
 {
@@ -20,6 +21,18 @@ public sealed class BlogNavigation(IBlogRepository repository, TimeProvider cloc
     private DateTimeOffset _refreshAt;
 
     public async Task<NavigationSection[]> GetSectionsAsync(CancellationToken cancellationToken)
+    {
+        var posts = await GetPostsAsync(cancellationToken);
+        return BuildSections(posts, DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime));
+    }
+
+    public async Task<RecentArticle[]> GetRecentArticlesAsync(CancellationToken cancellationToken)
+    {
+        var posts = await GetPostsAsync(cancellationToken);
+        return BuildRecentArticles(posts, DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime));
+    }
+
+    private async Task<IList<Post>> GetPostsAsync(CancellationToken cancellationToken)
     {
         await _refresh.WaitAsync(cancellationToken);
         try
@@ -34,41 +47,23 @@ public sealed class BlogNavigation(IBlogRepository repository, TimeProvider cloc
                 }
                 catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException or InvalidOperationException)
                 {
-                    logger.LogWarning(ex, "Could not refresh the blog menu. Using the last available posts.");
+                    logger.LogWarning(ex, "Could not refresh the blog posts. Using the last available posts.");
                     _refreshAt = clock.GetUtcNow().AddSeconds(30);
                 }
             }
+
+            return _posts;
         }
         finally
         {
             _refresh.Release();
         }
-
-        return BuildSections(_posts, DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime));
     }
 
     public static NavigationSection[] BuildSections(IEnumerable<Post> posts, DateOnly today)
     {
-        var cutoff = today.AddYears(-1);
-        string? Badge(Post post)
-        {
-            if (DateOnly.FromDateTime(post.PostedOn) >= cutoff)
-                return "New";
-
-            if (post.Modified is DateTime modified)
-            {
-                var date = DateOnly.FromDateTime(modified);
-                if (date >= cutoff && date <= today)
-                    return "Updated";
-            }
-
-            return null;
-        }
-
-        return posts
-            .Where(p => p.Published && DateOnly.FromDateTime(p.PostedOn) <= today
-                && !string.IsNullOrWhiteSpace(p.Category?.Name)
-                && !string.IsNullOrWhiteSpace(p.UrlSlug) && !string.IsNullOrWhiteSpace(p.Title))
+        return PublishedArticles(posts, today)
+            .Where(p => !string.IsNullOrWhiteSpace(p.Category?.Name))
             .GroupBy(p => p.Category.Name, StringComparer.OrdinalIgnoreCase)
             .OrderBy(group => group.First().Category.Rank == null)
             .ThenBy(group => group.First().Category.Rank)
@@ -79,8 +74,48 @@ public sealed class BlogNavigation(IBlogRepository repository, TimeProvider cloc
                     .ThenByDescending(p => p.PostedOn)
                     .ThenBy(p => p.Title, StringComparer.OrdinalIgnoreCase)
                     .ThenBy(p => p.UrlSlug, StringComparer.Ordinal)
-                    .Select(p => new NavigationArticle(p.Title, p.UrlSlug, Badge(p)))
+                    .Select(p => new NavigationArticle(p.Title, p.UrlSlug, GetBadge(p, today)))
                     .ToArray()))
             .ToArray();
+    }
+
+    public static RecentArticle[] BuildRecentArticles(IEnumerable<Post> posts, DateOnly today)
+    {
+        return PublishedArticles(posts, today)
+            .Select(p => new RecentArticle(p, GetLatestDate(p, today), GetBadge(p, today)))
+            .OrderByDescending(article => article.Date)
+            .ThenByDescending(article => article.Post.PostedOn)
+            .ThenBy(article => article.Post.Title, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(article => article.Post.UrlSlug, StringComparer.Ordinal)
+            .Take(9)
+            .ToArray();
+    }
+
+    private static IEnumerable<Post> PublishedArticles(IEnumerable<Post> posts, DateOnly today)
+    {
+        return posts.Where(p => p.Published && DateOnly.FromDateTime(p.PostedOn) <= today
+            && !string.IsNullOrWhiteSpace(p.UrlSlug) && !string.IsNullOrWhiteSpace(p.Title));
+    }
+
+    private static DateTime GetLatestDate(Post post, DateOnly today)
+    {
+        return post.Modified is DateTime modified && modified > post.PostedOn
+            && DateOnly.FromDateTime(modified) <= today ? modified : post.PostedOn;
+    }
+
+    private static string? GetBadge(Post post, DateOnly today)
+    {
+        var cutoff = today.AddYears(-1);
+        if (DateOnly.FromDateTime(post.PostedOn) >= cutoff)
+            return "New";
+
+        if (post.Modified is DateTime modified)
+        {
+            var date = DateOnly.FromDateTime(modified);
+            if (date >= cutoff && date <= today)
+                return "Updated";
+        }
+
+        return null;
     }
 }
