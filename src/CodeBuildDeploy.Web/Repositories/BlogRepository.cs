@@ -61,10 +61,14 @@ namespace CodeBuildDeploy.Repositories
             throw new HttpRequestException($"Error calling {uri}, Status Code {responseMessage.StatusCode}");
         }
 
-        public async Task<Post> PostByUrlSlugAsync(string urlSlug)
+        public async Task<Post?> PostByUrlSlugAsync(string urlSlug)
         {
             var uri = $"api/Blog/GetPostByUrlSlug?urlSlug={urlSlug}";
             using var responseMessage = await CallBlogsService(uri);
+            if (responseMessage.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                return null;
+            }
             if (responseMessage.IsSuccessStatusCode)
             {
                 return await Deserialize<Post>(await responseMessage.Content.ReadAsStreamAsync());

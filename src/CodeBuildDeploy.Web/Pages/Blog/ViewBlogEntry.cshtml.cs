@@ -39,6 +39,10 @@ public class ViewBlogEntryModel : PageModel
         else
         {
             Post = await _blogsRepository.PostByUrlSlugAsync(urlSlug);
+            if (Post == null)
+            {
+                return NotFound();
+            }
 
             Title = Post.Title;
             Message = Post.Description;
