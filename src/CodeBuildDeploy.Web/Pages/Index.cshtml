@@ -33,6 +33,10 @@
                                 <span class="badge bg-dark text-white">@article.Badge</span>
                             }
                             <p class="card-text text-uppercase text-black-50 small">@post.PostedOn.ToString("d MMMM yyyy", CultureInfo.InvariantCulture)</p>
+                            @if (!string.IsNullOrWhiteSpace(post.Category?.Name))
+                            {
+                                <div class="text-uppercase text-black-50 small">@post.Category.Name</div>
+                            }
                             <h4>@post.Title</h4>
                             <p class="card-text">@post.Description</p>
                         </div>
