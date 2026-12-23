@@ -1,4 +1,9 @@
-﻿<div class="border-bottom border-white-10">
+﻿@inject CodeBuildDeploy.Repositories.BlogNavigation Navigation
+@{
+    var recentArticles = await Navigation.GetRecentArticlesAsync(Context.RequestAborted);
+}
+
+<div class="border-bottom border-white-10">
     <div class="row py-6">
 
         <!-- Footer Content - About -->
@@ -32,58 +37,22 @@
 
             <!-- List -->
             <ul class="list-unstyled list-py-1 mb-0">
-                <li>
-                    <a class="link link-light link-light-75" asp-area="" asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="devops-cli-azenvs">
-                        <div class="d-flex">
-                            <div class="flex-shrink-0">
-                                <i class="bi-arrow-right-square-fill"></i>
-                            </div>
+                @foreach (var article in recentArticles.Take(4))
+                {
+                    <li>
+                        <a class="link link-light link-light-75" asp-area="" asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="@article.Post.UrlSlug">
+                            <div class="d-flex">
+                                <div class="flex-shrink-0">
+                                    <i class="bi-arrow-right-square-fill"></i>
+                                </div>
 
-                            <div class="flex-grow-1 ms-2">
-                                <span>Azure Envs CLI container for DevOps teams</span>
+                                <div class="flex-grow-1 ms-2">
+                                    <span>@(string.IsNullOrWhiteSpace(article.Post.ShortDescription) ? article.Post.Title : article.Post.ShortDescription)</span>
+                                </div>
                             </div>
-                        </div>
-                    </a>
-                </li>
-                <li>
-                    <a class="link link-light link-light-75" asp-area="" asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="MyShell">
-                        <div class="d-flex">
-                            <div class="flex-shrink-0">
-                                <i class="bi-arrow-right-square-fill"></i>
-                            </div>
-
-                            <div class="flex-grow-1 ms-2">
-                                <span>Having fun customizing my PowerShell terminal</span>
-                            </div>
-                        </div>
-                    </a>
-                </li>
-                <li>
-                    <a class="link link-light link-light-75" asp-area="" asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="TrunkBasedDev">
-                        <div class="d-flex">
-                            <div class="flex-shrink-0">
-                                <i class="bi-arrow-right-square-fill"></i>
-                            </div>
-
-                            <div class="flex-grow-1 ms-2">
-                                <span>Trunk Based Development</span>
-                            </div>
-                        </div>
-                    </a>
-                </li>
-                <li>
-                    <a class="link link-light link-light-75" asp-area="" asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="WSLInterop">
-                        <div class="d-flex">
-                            <div class="flex-shrink-0">
-                                <i class="bi-arrow-right-square-fill"></i>
-                            </div>
-
-                            <div class="flex-grow-1 ms-2">
-                                <span>Linux commands on Windows</span>
-                            </div>
-                        </div>
-                    </a>
-                </li>
+                        </a>
+                    </li>
+                }
             </ul>
             <!-- End List -->
         </div>
