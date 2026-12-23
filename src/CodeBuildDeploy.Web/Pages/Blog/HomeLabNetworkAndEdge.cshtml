@@ -4,7 +4,10 @@
             <h1 class="pb-3">Network and edge</h1>
 
             <p>
-                The HomeLab connects a 2 Gbit/s fibre service to a NanoPi R6S running FriendlyWrt. The WAN link negotiates at 2.5 GbE, and the two LAN ports feed the office and the house.
+                At the heart of the HomeLab is a NanoPi R6S router running FriendlyWrt, FriendlyElec's variant of OpenWrt. It runs WireGuard and Docker, hosting the primary Pi-hole with Unbound, along with Nginx Proxy Manager. A secondary Pi-hole on a Raspberry Pi 3B, paired with its own Unbound resolver, provides a second DNS server. Together, these services support both the 2.5 GbE office and 1 GbE house networks.
+            </p>
+            <p>
+                The 2 Gbit/s fibre service connects to the router's WAN port at 2.5 GbE, and the two LAN ports feed the office and the house.
                 The office’s three 2.5 GbE switches are connected in sequence across the office for Proxmox cluster nodes and workstations to be physically connected to the network.
                 The 1 GbE LAN port is then for the house’s four switches, again chained together across the house, also providing a hard-wired backbone for the three Tenda Nova Wi-Fi mesh nodes in bridge mode.
             </p>
