@@ -3,11 +3,19 @@
         <div class="col-lg-12">
             <h1 class="pb-3">Proxmox cluster</h1>
 
-            <p>
-                The HomeLab runs Proxmox VE on three hosts connected to the office's 2.5 GbE network.
-                A custom Ryzen desktop, n1, hosts the workstations and shared storage and makes its TV tuner available through Tvheadend.
-                Two NiPoGi mini PCs handle the always-on workloads. n2 runs home automation and surveillance, while n3 runs media and photo services.
-            </p>
+            <div class="row g-4 align-items-start">
+                <div class="col-lg-5">
+                    <p>
+                        The HomeLab runs Proxmox VE on three hosts connected to the office's 2.5 GbE network.
+                        A custom Ryzen desktop, n1, hosts the workstations and shared storage and makes its TV tuner available through Tvheadend.
+                        Two NiPoGi mini PCs handle the always-on workloads. n2 runs home automation and surveillance, while n3 runs media and photo services.
+                    </p>
+                </div>
+                <div class="col-lg-7">
+                    <img class="img-fluid rounded-3" src="~/img/blog/HomeLabProxmoxCluster/proxmox_ve_ui.png"
+                         width="896" height="600" alt="Proxmox VE cluster tree beside the n1 host summary and resource graphs">
+                </div>
+            </div>
 
             <h2 class="h4 mt-4">n1 — workstations, shared storage and TV</h2>
             <p>
@@ -42,6 +50,10 @@
                 A Windows VM is normally kept stopped because it shares passthrough devices with Plex.
             </p>
             <p>
+                Several media LXCs use Proxmox VE Community Scripts, which automate container provisioning and application installation.
+                The helper-managed containers have an <code>update</code> command for application maintenance. See the <a href="https://github.com/community-scripts/ProxmoxVE">Proxmox VE Community Scripts project</a>.
+            </p>
+            <p>
                 The media guests boot from n3's local storage. Plex and the relevant LXCs use shares from the NAS on n1 for larger libraries, downloads and photos.
                 Before n1 maintenance, the operator pauses workloads that write to those shares and checks that the SMB mounts are backed by the NAS before resuming them.
             </p>
@@ -64,7 +76,12 @@
                     and the target node is checked for active tasks, free storage and a recent usable backup for the guests being updated.
                 </li>
                 <li>
-                    APT-managed guests are updated individually and shut down cleanly. Application updates follow their own schedule, including Home Assistant OS and Frigate's container image.
+                    The operator works through the LXCs one at a time, running <code>apt update</code> and <code>apt upgrade</code> for system packages.
+                    In a helper-managed container, the operator reviews the installed updater and the scripts it fetches before running <code>update</code> from inside that container.
+                    The output, application version and service health are checked before shutdown. The NAS LXC receives package updates only during this step.
+                </li>
+                <li>
+                    APT-managed VMs in scope receive guest package updates before a clean shutdown. Home Assistant OS and Frigate's container image follow their own update schedules.
                     Workstation and Windows VMs are maintained separately. During the routine run they are gracefully shut down if running and left stopped for the owner.
                 </li>
                 <li>
