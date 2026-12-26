@@ -16,6 +16,17 @@
                          width="896" height="600" alt="Proxmox VE cluster tree beside the n1 host summary and resource graphs">
                 </div>
             </div>
+            <pre class="bg-light rounded-3 p-3"><code>Office network (2.5 GbE)
+├── n1 · Ryzen 9 5900X, 64 GB RAM, RTX 2060
+│   ├── Windows and Linux workstation VMs
+│   ├── Tvheadend VM with a PCIe tuner
+│   └── NAS and Proxmox Backup Server containers
+├── n2 · Ryzen 7 7735HS, 32 GB RAM
+│   ├── Frigate VM with GPU and USB Coral passthrough
+│   └── Home Assistant OS VM with USB radio access
+└── n3 · Ryzen 7 7735HS, 32 GB RAM
+    ├── Plex VM
+    └── Immich and media automation containers</code></pre>
 
             <h2 class="h4 mt-4">n1 — workstations, shared storage and TV</h2>
             <p>
