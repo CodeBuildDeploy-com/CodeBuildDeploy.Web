@@ -1,0 +1,92 @@
+<article class="container pt-10 pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-12">
+            <h1 class="pb-3">SSH server on Windows</h1>
+            <p>
+                OpenSSH Server is a built-in Windows 11 optional feature. A workstation can install it through Windows Settings or PowerShell, then enable the <code>sshd</code> service.
+                Microsoft introduced the Windows capability with Windows 10 version 1809, before Windows 11 launched. Windows Server 2025 ships with the server component installed by default.
+                See <a href="https://learn.microsoft.com/windows-server/administration/openssh/openssh_install_firstuse?pivots=windows-11">Microsoft's OpenSSH setup guide</a>.
+            </p>
+
+            <h2 class="h4 mt-4">Enable OpenSSH Server</h2>
+            <p>
+                Search Windows Settings for <strong>Optional features</strong> and add <strong>OpenSSH Server</strong>. The following commands perform the same setup from an elevated PowerShell window.
+                They check the capability first and start the service now and at future boots.
+            </p>
+            <pre><code class="language-powershell">$capability = 'OpenSSH.Server~~~~0.0.1.0'
+if ((Get-WindowsCapability -Online -Name $capability).State -ne 'Installed') {
+    Add-WindowsCapability -Online -Name $capability
+}
+Set-Service -Name sshd -StartupType Automatic
+Start-Service sshd
+Get-Service sshd
+Get-NetFirewallRule -Name OpenSSH-Server-In-TCP</code></pre>
+            <p>
+                Windows normally creates the inbound TCP 22 rule on installation. On the HomeLab workstation, SSH is limited to the management subnet on the Private firewall profile.
+                Check the rule's remote addresses and profile before testing from another machine on the LAN.
+            </p>
+            <pre><code class="language-powershell">Get-NetFirewallRule -Name OpenSSH-Server-In-TCP |
+    Select-Object Enabled, Profile, Direction, Action
+Get-NetFirewallRule -Name OpenSSH-Server-In-TCP |
+    Get-NetFirewallAddressFilter</code></pre>
+
+            <h2 class="h4 mt-4">Use SSH keys</h2>
+            <p>
+                Keep the private key on the client and copy only the public key to the workstation. A standard Windows user uses <code>.ssh\authorized_keys</code> in their profile.
+                Under the default Windows configuration, an account in the Administrators group uses <code>%ProgramData%\ssh\administrators_authorized_keys</code>.
+                That shared file requires restricted permissions for SYSTEM and Administrators. Check the actual <code>AuthorizedKeysFile</code> rules before changing an existing setup.
+                See <a href="https://learn.microsoft.com/windows-server/administration/openssh/openssh_keymanagement">Microsoft's key-based authentication guide</a>.
+            </p>
+            <pre><code class="language-bash">ssh -i ~/.ssh/id_ed25519 operator@@windows-workstation</code></pre>
+            <p>
+                Replace the example account, host and key path with the intended ones. Verify the workstation's host key fingerprint locally before accepting it on the client.
+                Confirm a new key-only session works before disabling password authentication. Keep console access available while changing SSH settings.
+            </p>
+
+            <h2 class="h4 mt-4">Make PowerShell 7 the default SSH shell</h2>
+            <p>
+                By default, a Windows SSH session opens Command Prompt. The HomeLab workstation uses the machine-wide PowerShell 7 MSI installation so <code>sshd</code> can launch
+                a stable executable path. Windows PowerShell 5.1 is also available in Windows if PowerShell 7 has yet to be installed.
+                See Microsoft's guides to <a href="https://learn.microsoft.com/powershell/scripting/install/install-powershell-on-windows">installing PowerShell</a>
+                and <a href="https://learn.microsoft.com/windows-server/administration/openssh/openssh-server-configuration">configuring OpenSSH Server</a>.
+            </p>
+            <pre><code class="language-powershell"># Run from an elevated local PowerShell session.
+$sshRegistry = 'HKLM:\SOFTWARE\OpenSSH'
+$pwsh = Join-Path $env:ProgramFiles 'PowerShell\7\pwsh.exe'
+if (-not (Test-Path -LiteralPath $pwsh -PathType Leaf)) {
+    throw 'PowerShell 7 was not found at the machine-wide install path.'
+}
+Get-ItemProperty -Path $sshRegistry -Name DefaultShell -ErrorAction SilentlyContinue
+New-ItemProperty -Path $sshRegistry -Name DefaultShell -Value $pwsh -PropertyType String -Force
+Restart-Service sshd</code></pre>
+            <p>
+                Record the original registry value before replacing it. Restarting <code>sshd</code> can interrupt connections, so make the change from the local console.
+                Reconnect from the client and run <code>$PSVersionTable.PSVersion</code> to confirm the new session is running PowerShell 7.
+            </p>
+
+            <h2 class="h4 mt-4">Run Codex from the SSH session</h2>
+            <p>
+                On this workstation, the Codex CLI ran locally but failed to launch over SSH. The standalone launcher's directory link could not be followed in the SSH session.
+                Running the installed <code>codex.exe</code> by its full path worked. The workstation's PowerShell profile now supplies that direct executable as a fallback for SSH sessions.
+            </p>
+            <pre><code class="language-powershell">Get-Command codex -All -ErrorAction SilentlyContinue
+$releases = Join-Path $HOME '.codex\packages\standalone\releases'
+Get-ChildItem -LiteralPath $releases -Directory | ForEach-Object {
+    Get-Item -LiteralPath (Join-Path $_.FullName 'bin\codex.exe') -ErrorAction SilentlyContinue
+} | Select-Object -ExpandProperty FullName</code></pre>
+            <p>
+                Test one of the returned executables with <code>&amp; 'FULL_PATH_TO_CODEX_EXE' --version</code> in SSH. If it works, the following example shows an SSH-only alias in the remote user's
+                PowerShell profile. Replace the example release directory with the installed one and update the path if a later Codex upgrade removes that release.
+            </p>
+            <pre><code class="language-powershell"># Add to the profile reported by $PROFILE in the SSH shell.
+$codexExe = Join-Path $HOME '.codex\packages\standalone\releases\RELEASE_DIRECTORY\bin\codex.exe'
+if ($env:SSH_CONNECTION -and (Test-Path -LiteralPath $codexExe -PathType Leaf)) {
+    Set-Alias -Name codex -Value $codexExe
+}</code></pre>
+            <p>
+                Open a fresh SSH session, run <code>codex --version</code>, and then start <code>codex</code> from the intended repository.
+                The direct launcher was verified from a fresh interactive SSH session on the workstation. See the <a href="https://learn.chatgpt.com/docs/codex/cli">Codex CLI guide</a>.
+            </p>
+        </div>
+    </div>
+</article>
