@@ -1,0 +1,93 @@
+<article class="container pt-10 pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-12">
+            <h1 class="pb-3">Management Device</h1>
+
+            <p>
+                The Beelink BT3 Pro, named <code>bt3pro</code>, is the HomeLab's management machine.
+                It runs a minimal Debian 13 (trixie) installation on bare metal and stays available when Proxmox guests are shut down for maintenance.
+                From its local console or an SSH session, the operator can reach the Proxmox hosts, router and other systems on the management LAN.
+            </p>
+
+            <h2 class="h4 mt-4">Debian and SSH access</h2>
+            <p>
+                The router reserves a LAN address for the Beelink's wired Ethernet interface. OpenSSH provides remote access using the operator's existing keys.
+                For a fresh installation, the base packages include the OpenSSH server and client, Git and zsh.
+                An SSH session from another machine provides a recovery path while the physical console is being configured.
+            </p>
+            <pre><code class="language-bash">sudo apt update
+sudo apt install openssh-server openssh-client git zsh
+systemctl is-active ssh
+chsh -s /usr/bin/zsh</code></pre>
+
+            <h2 class="h4 mt-4">zsh and the prompt</h2>
+            <p>
+                The operator uses zsh with Oh My Zsh for shell customisation and Oh My Posh for the prompt.
+                Oh My Posh is installed in <code>~/.local/bin</code> and loads a local theme from <code>~/.ohmy.theme.omp.json</code>.
+                The following lines show how the user-local tool directory and theme can be loaded in <code>~/.zshrc</code>.
+                See the <a href="https://ohmyposh.dev/docs/installation/customize">Oh My Posh configuration guide</a>.
+            </p>
+            <pre><code class="language-bash">export PATH="$HOME/.local/bin:$PATH"
+eval "$(oh-my-posh init zsh --config "$HOME/.ohmy.theme.omp.json")"</code></pre>
+            <p>
+                The theme uses Nerd Font glyphs. The Beelink's local console renders them with JetBrainsMono Nerd Font Mono.
+                For an SSH session, font rendering is handled by the terminal on the machine running the SSH client.
+            </p>
+
+            <h2 class="h4 mt-4">Local console with kmscon</h2>
+            <p>
+                kmscon provides the local login console on <code>tty1</code>, including font rendering without a desktop session.
+                The package comes from Debian's <code>trixie-backports</code> repository. Its settings live in <code>/etc/kmscon/kmscon.conf</code>.
+                The font is installed system-wide so it is available before anyone signs in.
+                See the <a href="https://packages.debian.org/trixie-backports/kmscon">Debian kmscon package</a> and <a href="https://github.com/ryanoasis/nerd-fonts/releases/tag/v3.5.1">Nerd Fonts release</a>.
+            </p>
+            <pre><code class="language-ini">font-engine=pango
+font-name=JetBrainsMono Nerd Font Mono
+font-size=22</code></pre>
+            <p>
+                With backports configured and the font installed, the operator enables the kmscon instance for the next boot.
+                The other virtual terminals retain their standard login configuration. A wired keyboard or a working SSH connection is kept available while testing the local login.
+            </p>
+            <pre><code class="language-bash">sudo apt install -t trixie-backports kmscon
+sudo fc-cache -f
+fc-match 'JetBrainsMono Nerd Font Mono'
+sudo systemctl disable getty@@tty1.service
+sudo systemctl add-wants getty.target kmsconvt@@tty1.service
+
+# After the next boot
+systemctl is-active kmsconvt@@tty1.service</code></pre>
+
+            <h2 class="h4 mt-4">HomeLab Git workspace</h2>
+            <p>
+                The main checkout is <code>~/HomeLab</code>. It contains the infrastructure inventory, component notes and the rolling Proxmox maintenance runbook.
+                Services with independent repositories have their own working trees. Git status and diffs for those services are checked from their respective repositories.
+                The checkout's <code>AGENTS.md</code> records how the operator wants changes scoped, approved and verified.
+                Credentials, private keys and sensitive recovery archives are kept outside Git.
+            </p>
+            <pre><code class="language-bash">cd "$HOME/HomeLab"
+git status --short
+less AGENTS.md
+less proxmox_cluster/upgrade_runbook.md</code></pre>
+
+            <h2 class="h4 mt-4">Codex CLI and maintenance</h2>
+            <p>
+                The Codex CLI is installed for the operator in <code>~/.local/bin</code> and is started from the HomeLab checkout so repository guidance applies.
+                A fresh setup can use the official Linux installer. On a headless machine, <code>codex login --device-auth</code> lets the operator complete sign-in from a browser on another device
+                when the account allows device-code authentication. See the <a href="https://learn.chatgpt.com/docs/codex/cli">Codex CLI setup guide</a> and <a href="https://learn.chatgpt.com/docs/auth">authentication guide</a>.
+            </p>
+            <pre><code class="language-bash">codex --version
+codex login status
+cd "$HOME/HomeLab"
+codex --sandbox read-only</code></pre>
+            <p>
+                A maintenance session starts by reading the relevant runbook and checking host and guest state over SSH. For Proxmox, that means checking quorum, storage, backup coverage
+                and which guests are running. The operator explicitly authorises a maintenance window before Codex runs any updates or restarts.
+                The cluster is worked through one node at a time in the order n2, n3, n1. Each node's services and storage dependencies are checked before moving on.
+            </p>
+            <p>
+                Because the Beelink is a physical machine outside the cluster, the operator can use the same shell, repository and SSH access throughout the rolling maintenance.
+                See the <a asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="homelab-proxmox-cluster">Proxmox cluster article</a>.
+            </p>
+        </div>
+    </div>
+</article>
