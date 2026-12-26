@@ -1,0 +1,93 @@
+<article class="container pt-10 pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-12">
+            <h1 class="pb-3">DORA</h1>
+            <p>
+                Can the team put a small, tested change into production on its own today? If it has to wait for a
+                release branch, a shared test phase and a monthly sign-off, that change will ship with everything else
+                that has accumulated. This waterfall-style sequence delays feedback and makes it harder to isolate a
+                problem when the bundle reaches production.
+            </p>
+            <p>
+                Continuous delivery (CD) keeps software deployable so changes can ship in small batches at a time the
+                team chooses. The four metrics from DevOps Research and Assessment (DORA) help a team assess whether
+                it is moving toward that goal while keeping releases stable. Read the
+                <a href="https://dora.dev/research/2019/dora-report/2019-dora-accelerate-state-of-devops-report.pdf#page=16">2019 Accelerate State of DevOps report</a>
+                and <a href="https://dora.dev/research/2022/dora-report/2022-dora-accelerate-state-of-devops-report.pdf#page=32">the 2022 report's chapter on continuous delivery</a>.
+            </p>
+
+            <h2 class="h4 mt-4">Read the four metrics together</h2>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Metric</th>
+                            <th scope="col">What to measure</th>
+                            <th scope="col">What to ask</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">Deployment frequency</th>
+                            <td>How often a service deploys changes to production. Count production deployments over a consistent period, such as a week.</td>
+                            <td>Can changes ship throughout the week, or do most land together on release day?</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Lead time for changes</th>
+                            <td>Time from a code commit to that change running in production. Link deployed revisions back to their commit timestamps.</td>
+                            <td>How long do small changes wait for integration, testing, approval or a release window?</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Change failure rate</th>
+                            <td>The share of production deployments that degrade service and require action such as a rollback or hotfix. Count each affected deployment once.</td>
+                            <td>As releases get smaller and more frequent, how often do they still require intervention?</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Time to restore service</th>
+                            <td>Time from detecting a service-impacting incident to restoring normal service. Record when users recover, even if the permanent fix ships later.</td>
+                            <td>Can the team undo the affected change quickly, or does recovery involve backing out a whole bundle?</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>
+                Measure batch size alongside the four metrics. Count the independently reviewable changes in each
+                deployment and check how long they spent waiting. If the team deploys daily behind flags but activates
+                a month of features together, record the size and timing of those user-facing releases too. Deployment
+                frequency alone would miss that bundle.
+            </p>
+
+            <h2 class="h4 mt-4">Run a team self-assessment</h2>
+            <p>
+                Start with one service and trace a few recent changes from commit to production. Use deployment and
+                incident records for the metrics, and ask the people doing the work where changes waited. Look for
+                patterns such as a long-lived release branch, a separate regression phase or an approval that happens
+                once for the whole bundle.
+            </p>
+            <p>
+                Suppose a service ships 24 changes every four weeks. Even a small fix waits for the release branch
+                and a week of regression testing. The team could move a recurring regression check into the pipeline,
+                then use it to ship low-risk fixes independently during the next period. Review how many changes
+                shipped together, how long they waited, and what happened when a deployment needed intervention.
+                A lower batch size and shorter lead time, with stable or improving failure and recovery measures,
+                give the team evidence that the experiment helped. With only a few deployments or incidents, review
+                the individual cases and keep measuring before drawing a trend.
+            </p>
+            <p>
+                Compare the service with its own baseline and pick the next source of delay. For example, shorter
+                branches and fast checks can reduce the wait for integration, while agreeing how to review each
+                low-risk change can remove the need to approve a whole release at once. See
+                <a href="https://dora.dev/capabilities/trunk-based-development/">DORA's trunk-based development guidance</a>.
+            </p>
+
+            <h2 class="h4 mt-4">Reliability in the 2022 report</h2>
+            <p>
+                The 2022 report kept the four delivery metrics and also examined reliability as a measure of operational
+                performance. Reliability asks whether a service meets its commitments to users, such as availability and
+                latency targets. A team can therefore review deployment trends alongside service-level objectives and
+                see whether users are getting the experience the service is designed to provide.
+                See the <a href="https://dora.dev/research/2022/dora-report/2022-dora-accelerate-state-of-devops-report.pdf#page=10">2022 Accelerate State of DevOps report</a>.
+            </p>
+        </div>
+    </div>
+</article>
