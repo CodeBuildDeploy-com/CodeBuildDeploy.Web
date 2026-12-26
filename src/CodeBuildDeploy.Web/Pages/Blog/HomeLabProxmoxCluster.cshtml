@@ -64,80 +64,6 @@
                 Sparse ZVOLs also need physical free space as the guest writes to them.
             </p>
 
-            <h3 class="h5 mt-4">ZFS command cheat sheet</h3>
-            <p>
-                These examples use placeholder pools and disks. Pool creation commands below use <code>-n</code> to preview the layout.
-                The operator checks stable disk IDs and confirms the drives are unused before creating a pool. Destruction and rollback require a verified recovery copy and a check of the affected guests.
-                See the <a href="https://openzfs.github.io/openzfs-docs/man/8/zpool-create.8.html">OpenZFS pool creation reference</a>.
-            </p>
-            <h4 class="h6 mt-3">Pools and drives</h4>
-            <div class="table-responsive">
-                <table class="table table-sm align-top">
-                    <thead><tr><th scope="col">Action</th><th scope="col">Command</th><th scope="col">Notes</th></tr></thead>
-                    <tbody>
-                        <tr><th scope="row">Check disks and pool health</th><td><code>zpool status</code></td><td>Shows the disk layout, device health, errors and scrub progress.</td></tr>
-                        <tr><th scope="row">Check pool capacity</th><td><code>zpool list</code></td><td>Shows pool size, allocation, free space and fragmentation.</td></tr>
-                        <tr><th scope="row">Preview a single-disk pool</th><td><code>zpool create -n example_pool /dev/disk/by-id/DISK_A</code></td><td>A single drive has no redundancy.</td></tr>
-                        <tr><th scope="row">Preview a two-disk mirror</th><td><code>zpool create -n example_pool mirror /dev/disk/by-id/DISK_A /dev/disk/by-id/DISK_B</code></td><td>Usable capacity is roughly that of the smaller drive.</td></tr>
-                        <tr><th scope="row">Preview a RAIDZ1 pool</th><td><code>zpool create -n example_pool raidz1 /dev/disk/by-id/DISK_A /dev/disk/by-id/DISK_B /dev/disk/by-id/DISK_C</code></td><td>A single-parity layout tolerates one disk failure.</td></tr>
-                        <tr><th scope="row">Scrub a pool</th><td><code>zpool scrub example_pool</code></td><td>Checks stored data and repairs damage where a valid redundant copy is available.</td></tr>
-                        <tr><th scope="row">Destroy a pool</th><td><code>zpool destroy example_pool</code></td><td>Removes the entire pool and its contents.</td></tr>
-                    </tbody>
-                </table>
-            </div>
-            <h4 class="h6 mt-3">Datasets and volumes</h4>
-            <div class="table-responsive">
-                <table class="table table-sm align-top">
-                    <thead><tr><th scope="col">Action</th><th scope="col">Command</th><th scope="col">Notes</th></tr></thead>
-                    <tbody>
-                        <tr><th scope="row">List filesystems and volumes</th><td><code>zfs list -t filesystem,volume -o name,used,avail,refer,type</code></td><td>Shows space from the dataset perspective.</td></tr>
-                        <tr><th scope="row">Create a filesystem dataset</th><td><code>zfs create example_pool/media</code></td><td>Creates a filesystem with a configurable mountpoint.</td></tr>
-                        <tr><th scope="row">Create a sparse ZVOL</th><td><code>zfs create -s -V 50G example_pool/projects</code></td><td>Creates a 50 GiB virtual disk without reserving its full size.</td></tr>
-                        <tr><th scope="row">Inspect a volume reservation</th><td><code>zfs get volsize,refreservation,used example_pool/projects</code></td><td>A <code>refreservation</code> of <code>none</code> means there is no refreservation for the volume.</td></tr>
-                        <tr><th scope="row">Rename a dataset or ZVOL</th><td><code>zfs rename example_pool/old-name example_pool/new-name</code></td><td>Check guest and mount references before changing the name.</td></tr>
-                        <tr><th scope="row">Preview deleting a dataset or ZVOL</th><td><code>zfs destroy -nv example_pool/media</code></td><td>Lists what would be removed. Omitting <code>-n</code> performs the deletion.</td></tr>
-                    </tbody>
-                </table>
-            </div>
-            <h4 class="h6 mt-3">Snapshots</h4>
-            <div class="table-responsive">
-                <table class="table table-sm align-top">
-                    <thead><tr><th scope="col">Action</th><th scope="col">Command</th><th scope="col">Notes</th></tr></thead>
-                    <tbody>
-                        <tr><th scope="row">List snapshots</th><td><code>zfs list -t snapshot</code></td><td>Shows snapshot names and space usage.</td></tr>
-                        <tr><th scope="row">Take a snapshot</th><td><code>zfs snapshot example_pool/media@@before-update</code></td><td>Captures one dataset or ZVOL.</td></tr>
-                        <tr><th scope="row">Snapshot a dataset tree</th><td><code>zfs snapshot -r example_pool@@before-update</code></td><td>Captures the root dataset and its descendants together.</td></tr>
-                        <tr><th scope="row">Roll back to the latest snapshot</th><td><code>zfs rollback example_pool/media@@before-update</code></td><td>Discards writes made after that snapshot.</td></tr>
-                        <tr><th scope="row">Preview deleting a snapshot</th><td><code>zfs destroy -nv example_pool/media@@before-update</code></td><td>Shows the target and estimated space reclaimed.</td></tr>
-                        <tr><th scope="row">Preview recursive snapshot deletion</th><td><code>zfs destroy -nvr example_pool@@before-update</code></td><td>Shows every matching snapshot in the tree. Omitting <code>-n</code> performs the deletion.</td></tr>
-                    </tbody>
-                </table>
-            </div>
-            <p>
-                Snapshots live on the same pool and can keep deleted blocks allocated. A guest that writes to a ZVOL should be shut down or quiesced before taking a snapshot for recovery.
-                See the <a href="https://openzfs.github.io/openzfs-docs/man/8/zfs-rollback.8.html">rollback</a> and <a href="https://openzfs.github.io/openzfs-docs/man/8/zfs-destroy.8.html">destroy</a> references.
-            </p>
-
-            <h4 class="h6 mt-3">Passing host storage to Proxmox guests</h4>
-            <p>
-                A VM can use a host-managed ZVOL via <code>/dev/zvol/POOL/VOLUME</code> or a whole physical disk via <code>/dev/disk/by-id/DEVICE_ID</code>.
-                The operator checks <code>qm config VM_ID</code> for a free disk slot and confirms that the device is unused by the host or another guest before attaching it.
-                These devices need their own backup and recovery plan.
-            </p>
-            <pre><code class="language-bash"># Example attachments to a stopped VM using free disk slots
-qm set VM_ID --virtio1 /dev/zvol/POOL/VOLUME
-qm set VM_ID --scsi2 /dev/disk/by-id/DEVICE_ID</code></pre>
-            <p>
-                An LXC can bind-mount a directory on a host dataset. The host path comes from <code>zfs get mountpoint POOL/DATASET</code>.
-                Proxmox supports this through an <code>mpX</code> mount point. A raw <code>lxc.mount.entry</code> directive also mounts the directory, with a container path relative to the container root.
-                The raw entry sits outside Proxmox's storage management. A container system snapshot or backup does not capture the data in the bind mount, regardless of the syntax.
-                See the <a href="https://github.com/proxmox/pve-docs/blob/master/pct.adoc#bind-mount-points">Proxmox bind-mount documentation</a>.
-            </p>
-            <pre><code class="language-bash"># Proxmox-managed mount configuration for a host directory
-pct set CT_ID -mp0 /mnt/bindmounts/media,mp=/mnt/media</code></pre>
-            <pre><code># Raw LXC configuration example for the same host directory
-lxc.mount.entry: /mnt/bindmounts/media mnt/media none bind,create=dir 0 0</code></pre>
-
             <h2 class="h4 mt-4">n2 — home automation and surveillance</h2>
             <p>
                 n2 is a NiPoGi mini PC with a Ryzen 7 7735HS, 32 GB of DDR5 and integrated Radeon 680M graphics.
@@ -201,19 +127,130 @@ lxc.mount.entry: /mnt/bindmounts/media mnt/media none bind,create=dir 0 0</code>
                     On n2 that means checking cameras and automation, on n3 checking the media and photo mounts, and on n1 bringing back ZFS, NAS and backup storage before checking the tuner and a short recording.
                 </li>
             </ol>
-            <pre><code class="language-bash"># Check the host and review its package transaction before upgrading
-pveversion -v
-apt update
-apt --simulate full-upgrade
-apt full-upgrade
 
-# After reboot, check the kernel, cluster, storage and guest state
-uname -r
-pvecm status
-pvesm status
-systemctl --failed
-qm list
-pct list</code></pre>
+            <h2 class="h4 mt-4" id="proxmox-cheat-sheet">Proxmox cheat sheet</h2>
+            <p>
+                These commands are run from the Proxmox host that owns the guest or storage unless stated otherwise.
+                The IDs in the examples stand for the actual VM, container or storage being inspected.
+                See the Proxmox references for <a href="https://github.com/proxmox/pve-docs/blob/master/qm.adoc">VMs</a>,
+                <a href="https://github.com/proxmox/pve-docs/blob/master/pct.adoc">containers</a> and
+                <a href="https://github.com/proxmox/pve-docs/blob/master/pvesm.adoc">storage</a>.
+            </p>
+
+            <h3 class="h5 mt-4">Cluster and host checks</h3>
+            <div class="table-responsive">
+                <table class="table table-sm align-top">
+                    <thead><tr><th scope="col">Action</th><th scope="col">Command</th><th scope="col">Notes</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">Check cluster membership and quorum</th><td><code>pvecm status</code></td><td>Check that the cluster is quorate before taking a node offline.</td></tr>
+                        <tr><th scope="row">List cluster nodes</th><td><code>pvecm nodes</code></td><td>Shows the current cluster members.</td></tr>
+                        <tr><th scope="row">Check Proxmox and the running kernel</th><td><code>pveversion -v</code><br><code>uname -r</code></td><td>Compare the installed packages and booted kernel before and after maintenance.</td></tr>
+                        <tr><th scope="row">Check host services and the LAN bridge</th><td><code>systemctl --failed</code><br><code>ip -br link show vmbr0</code></td><td>Look for failed units and confirm the bridge is up.</td></tr>
+                        <tr><th scope="row">Review and apply host updates</th><td><code>apt update</code><br><code>apt --simulate full-upgrade</code><br><code>apt full-upgrade</code></td><td>Apply the upgrade after reviewing the proposed transaction and shutting down the node's guests.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 class="h5 mt-4">VMs and containers</h3>
+            <div class="table-responsive">
+                <table class="table table-sm align-top">
+                    <thead><tr><th scope="col">Action</th><th scope="col">Command</th><th scope="col">Notes</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">List guests on the node</th><td><code>qm list</code><br><code>pct list</code></td><td>Shows VMs and LXCs on the current host.</td></tr>
+                        <tr><th scope="row">Inspect guest configuration</th><td><code>qm config VM_ID</code><br><code>pct config CT_ID</code></td><td>Shows assigned disks, networking and device mappings.</td></tr>
+                        <tr><th scope="row">Check a guest's power state</th><td><code>qm status VM_ID</code><br><code>pct status CT_ID</code></td><td>Confirm the guest has stopped or started as expected.</td></tr>
+                        <tr><th scope="row">Shut down a guest gracefully</th><td><code>qm shutdown VM_ID</code><br><code>pct shutdown CT_ID</code></td><td>Check its state before rebooting the host.</td></tr>
+                        <tr><th scope="row">Start a guest</th><td><code>qm start VM_ID</code><br><code>pct start CT_ID</code></td><td>Start guests in dependency order during recovery.</td></tr>
+                        <tr><th scope="row">Open a container shell</th><td><code>pct enter CT_ID</code></td><td>Opens a root shell in a running LXC. This is where the operator runs the applicable helper-managed application updater.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 class="h5 mt-4">Proxmox storage and backups</h3>
+            <div class="table-responsive">
+                <table class="table table-sm align-top">
+                    <thead><tr><th scope="col">Action</th><th scope="col">Command</th><th scope="col">Notes</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">Check configured storage</th><td><code>pvesm status</code></td><td>Shows storage availability and capacity as seen by Proxmox.</td></tr>
+                        <tr><th scope="row">List a guest's volumes or backups</th><td><code>pvesm list STORAGE_ID --vmid GUEST_ID</code></td><td>On a backup storage, lists available backups for that guest.</td></tr>
+                        <tr><th scope="row">Check LVM-thin capacity</th><td><code>lvs -o vg_name,lv_name,lv_size,data_percent,metadata_percent</code></td><td>Shows data and metadata usage for local thin pools.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 class="h5 mt-4">ZFS reference</h3>
+            <p>
+                These examples use placeholder pools and disks. Pool creation commands below use <code>-n</code> to preview the layout.
+                The operator checks stable disk IDs and confirms the drives are unused before creating a pool. Destruction and rollback require a verified recovery copy and a check of the affected guests.
+                See the <a href="https://openzfs.github.io/openzfs-docs/man/8/zpool-create.8.html">OpenZFS pool creation reference</a>.
+            </p>
+            <h4 class="h6 mt-3">Pools and drives</h4>
+            <div class="table-responsive">
+                <table class="table table-sm align-top">
+                    <thead><tr><th scope="col">Action</th><th scope="col">Command</th><th scope="col">Notes</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">Check disks and pool health</th><td><code>zpool status</code></td><td>Shows the disk layout, device health, errors and scrub progress.</td></tr>
+                        <tr><th scope="row">Check pool capacity</th><td><code>zpool list</code></td><td>Shows pool size, allocation, free space and fragmentation.</td></tr>
+                        <tr><th scope="row">Preview a single-disk pool</th><td><code>zpool create -n example_pool /dev/disk/by-id/DISK_A</code></td><td>A single drive has no redundancy.</td></tr>
+                        <tr><th scope="row">Preview a two-disk mirror</th><td><code>zpool create -n example_pool mirror /dev/disk/by-id/DISK_A /dev/disk/by-id/DISK_B</code></td><td>Usable capacity is roughly that of the smaller drive.</td></tr>
+                        <tr><th scope="row">Preview a RAIDZ1 pool</th><td><code>zpool create -n example_pool raidz1 /dev/disk/by-id/DISK_A /dev/disk/by-id/DISK_B /dev/disk/by-id/DISK_C</code></td><td>A single-parity layout tolerates one disk failure.</td></tr>
+                        <tr><th scope="row">Scrub a pool</th><td><code>zpool scrub example_pool</code></td><td>Checks stored data and repairs damage where a valid redundant copy is available.</td></tr>
+                        <tr><th scope="row">Destroy a pool</th><td><code>zpool destroy example_pool</code></td><td>Removes the entire pool and its contents.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <h4 class="h6 mt-3">Datasets and volumes</h4>
+            <div class="table-responsive">
+                <table class="table table-sm align-top">
+                    <thead><tr><th scope="col">Action</th><th scope="col">Command</th><th scope="col">Notes</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">List filesystems and volumes</th><td><code>zfs list -t filesystem,volume -o name,used,avail,refer,type</code></td><td>Shows space from the dataset perspective.</td></tr>
+                        <tr><th scope="row">Create a filesystem dataset</th><td><code>zfs create example_pool/media</code></td><td>Creates a filesystem with a configurable mountpoint.</td></tr>
+                        <tr><th scope="row">Create a sparse ZVOL</th><td><code>zfs create -s -V 50G example_pool/projects</code></td><td>Creates a 50 GiB virtual disk without reserving its full size.</td></tr>
+                        <tr><th scope="row">Inspect a volume reservation</th><td><code>zfs get volsize,refreservation,used example_pool/projects</code></td><td>A <code>refreservation</code> of <code>none</code> means there is no refreservation for the volume.</td></tr>
+                        <tr><th scope="row">Rename a dataset or ZVOL</th><td><code>zfs rename example_pool/old-name example_pool/new-name</code></td><td>Check guest and mount references before changing the name.</td></tr>
+                        <tr><th scope="row">Preview deleting a dataset or ZVOL</th><td><code>zfs destroy -nv example_pool/media</code></td><td>Lists what would be removed. Omitting <code>-n</code> performs the deletion.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <h4 class="h6 mt-3">Snapshots</h4>
+            <div class="table-responsive">
+                <table class="table table-sm align-top">
+                    <thead><tr><th scope="col">Action</th><th scope="col">Command</th><th scope="col">Notes</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">List snapshots</th><td><code>zfs list -t snapshot</code></td><td>Shows snapshot names and space usage.</td></tr>
+                        <tr><th scope="row">Take a snapshot</th><td><code>zfs snapshot example_pool/media@@before-update</code></td><td>Captures one dataset or ZVOL.</td></tr>
+                        <tr><th scope="row">Snapshot a dataset tree</th><td><code>zfs snapshot -r example_pool@@before-update</code></td><td>Captures the root dataset and its descendants together.</td></tr>
+                        <tr><th scope="row">Roll back to the latest snapshot</th><td><code>zfs rollback example_pool/media@@before-update</code></td><td>Discards writes made after that snapshot.</td></tr>
+                        <tr><th scope="row">Preview deleting a snapshot</th><td><code>zfs destroy -nv example_pool/media@@before-update</code></td><td>Shows the target and estimated space reclaimed.</td></tr>
+                        <tr><th scope="row">Preview recursive snapshot deletion</th><td><code>zfs destroy -nvr example_pool@@before-update</code></td><td>Shows every matching snapshot in the tree. Omitting <code>-n</code> performs the deletion.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>
+                Snapshots live on the same pool and can keep deleted blocks allocated. A guest that writes to a ZVOL should be shut down or quiesced before taking a snapshot for recovery.
+                See the <a href="https://openzfs.github.io/openzfs-docs/man/8/zfs-rollback.8.html">rollback</a> and <a href="https://openzfs.github.io/openzfs-docs/man/8/zfs-destroy.8.html">destroy</a> references.
+            </p>
+
+            <h3 class="h5 mt-4">Passing host storage to Proxmox guests</h3>
+            <p>
+                A VM can use a host-managed ZVOL via <code>/dev/zvol/POOL/VOLUME</code> or a whole physical disk via <code>/dev/disk/by-id/DEVICE_ID</code>.
+                The operator checks <code>qm config VM_ID</code> for a free disk slot and confirms that the device is unused by the host or another guest before attaching it.
+                These devices need their own backup and recovery plan.
+            </p>
+            <pre><code class="language-bash"># Example attachments to a stopped VM using free disk slots
+qm set VM_ID --virtio1 /dev/zvol/POOL/VOLUME
+qm set VM_ID --scsi2 /dev/disk/by-id/DEVICE_ID</code></pre>
+            <p>
+                An LXC can bind-mount a directory on a host dataset. The host path comes from <code>zfs get mountpoint POOL/DATASET</code>.
+                Proxmox supports this through an <code>mpX</code> mount point. A raw <code>lxc.mount.entry</code> directive also mounts the directory, with a container path relative to the container root.
+                The raw entry sits outside Proxmox's storage management. A container system snapshot or backup does not capture the data in the bind mount, regardless of the syntax.
+                See the <a href="https://github.com/proxmox/pve-docs/blob/master/pct.adoc#bind-mount-points">Proxmox bind-mount documentation</a>.
+            </p>
+            <pre><code class="language-bash"># Proxmox-managed mount configuration for a host directory
+pct set CT_ID -mp0 /mnt/bindmounts/media,mp=/mnt/media</code></pre>
+            <pre><code># Raw LXC configuration example for the same host directory
+lxc.mount.entry: /mnt/bindmounts/media mnt/media none bind,create=dir 0 0</code></pre>
         </div>
     </div>
 </article>
