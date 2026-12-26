@@ -87,7 +87,7 @@ public sealed class BlogNavigation(IBlogRepository repository, TimeProvider cloc
             .ThenByDescending(article => article.Post.PostedOn)
             .ThenBy(article => article.Post.Title, StringComparer.OrdinalIgnoreCase)
             .ThenBy(article => article.Post.UrlSlug, StringComparer.Ordinal)
-            .Take(9)
+            .Take(12)
             .ToArray();
     }
 
