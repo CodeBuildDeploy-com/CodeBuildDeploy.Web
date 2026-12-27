@@ -1,12 +1,32 @@
-﻿<!-- Slider -->
+﻿@using System.Globalization
+
+<!-- Slider -->
 @if (ViewContext.RouteData.Values.ContainsKey("page") && (ViewContext.RouteData.Values["page"].ToString() == "/Index"))
 {
     Html.RenderPartial("_Slider");
 }
 <!-- End Slider -->
 
-<!-- Breadcrumbs -->
-@{
-    Html.RenderPartial("_Breadcrumbs");
-}
-<!-- End Breadcrumbs -->
+<!-- TitleBar -->
+<div class="bg-light">
+    <div class="container pt-4 pb-2 text-end">
+        <span class="h3">@ViewData["Title"]</span>
+        @if (Model is CodeBuildDeploy.Pages.Blog.ViewBlogEntryModel article && article.Post is { } post)
+        {
+            <p class="mt-2 small text-muted d-flex flex-wrap justify-content-end gap-3">
+                <span>Posted <time datetime="@post.PostedOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@post.PostedOn.ToString("d MMMM yyyy", CultureInfo.InvariantCulture)</time></span>
+                @if (post.Modified is { } modified && article.ModifiedAge is { } modifiedAge)
+                {
+                    <span>Updated <time datetime="@modified.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" title="@modified.ToString("d MMMM yyyy", CultureInfo.InvariantCulture)">@modifiedAge</time></span>
+                }
+            </p>
+        }
+        else
+        {
+            <!-- Breadcrumbs -->
+            await Html.RenderPartialAsync("_Breadcrumbs");
+            <!-- End Breadcrumbs -->
+        }
+    </div>
+</div>
+<!-- End TitleBar -->

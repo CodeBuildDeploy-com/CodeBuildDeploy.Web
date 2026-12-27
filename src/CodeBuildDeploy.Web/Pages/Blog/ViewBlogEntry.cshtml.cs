@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -14,6 +15,7 @@ public class ViewBlogEntryModel : PageModel
     private readonly ILogger<ViewBlogEntryModel> _logger;
 
     private readonly IBlogRepository _blogsRepository;
+    private readonly TimeProvider _clock;
 
     [ViewData]
     public string Title { get; private set; } = "";
@@ -24,10 +26,24 @@ public class ViewBlogEntryModel : PageModel
     [BindProperty(SupportsGet = true)]
     public Post? Post { get; set; }
 
-    public ViewBlogEntryModel(ILogger<ViewBlogEntryModel> logger, IBlogRepository blogsRepository)
+    public string? ModifiedAge
+    {
+        get
+        {
+            if (Post?.Modified is not { } modified)
+                return null;
+
+            var today = DateOnly.FromDateTime(_clock.GetUtcNow().UtcDateTime);
+            var modifiedDate = DateOnly.FromDateTime(modified);
+            return modifiedDate <= today ? FormatModifiedAge(modifiedDate, today) : null;
+        }
+    }
+
+    public ViewBlogEntryModel(ILogger<ViewBlogEntryModel> logger, IBlogRepository blogsRepository, TimeProvider clock)
     {
         _logger = logger;
         _blogsRepository = blogsRepository;
+        _clock = clock;
     }
 
     public async Task<IActionResult> OnGetAsync(string urlSlug)
@@ -52,4 +68,30 @@ public class ViewBlogEntryModel : PageModel
             return Page();
         }
     }
+
+    private static string FormatModifiedAge(DateOnly modified, DateOnly today)
+    {
+        if (modified == today)
+            return "today";
+
+        var totalMonths = (today.Year - modified.Year) * 12 + today.Month - modified.Month;
+        if (modified.AddMonths(totalMonths) > today)
+            totalMonths--;
+
+        var (years, months) = Math.DivRem(totalMonths, 12);
+        if (years > 0)
+        {
+            var yearLabel = FormatUnit(years, "year");
+            return months == 0 ? $"{yearLabel} ago" : $"{yearLabel} and {FormatUnit(months, "month")} ago";
+        }
+
+        var days = today.DayNumber - modified.AddMonths(totalMonths).DayNumber;
+        if (months == 0)
+            return $"{FormatUnit(days, "day")} ago";
+
+        var monthLabel = FormatUnit(months, "month");
+        return days == 0 ? $"{monthLabel} ago" : $"{monthLabel} and {FormatUnit(days, "day")} ago";
+    }
+
+    private static string FormatUnit(int count, string unit) => $"{count} {unit}{(count == 1 ? "" : "s")}";
 }
