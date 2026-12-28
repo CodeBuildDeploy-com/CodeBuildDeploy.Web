@@ -5,34 +5,37 @@
     <div class="row justify-content-between">
         <div class="col-lg-7 mb-6">
             <h2 class="h3">Contact us</h2>
-            <p>We would love to here from you!</p>
+            <p>We would love to hear from you!</p>
 
             <hr class="my-4">
 
             <!-- Contact Form -->
-            <form>
+            @if (Model.EnquirySent)
+            {
+                <p class="alert alert-success" role="status">Thanks for getting in touch. Your enquiry was sent.</p>
+            }
+
+            <form method="post" asp-page="/Home/Contact">
+                <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
                 <div class="mb-2">
-                    <label>
-                        Your name: <span class="text-danger">*</span>
-                    </label>
-                    <input class="form-control rounded-3 py-1 px-1" type="text">
+                    <label asp-for="Input.Name"></label>
+                    <input asp-for="Input.Name" class="form-control rounded-3 py-1 px-1" autocomplete="name" maxlength="120" required>
+                    <span asp-validation-for="Input.Name" class="text-danger"></span>
                 </div>
 
                 <div class="mb-2">
-                    <label>
-                        Your email: <span class="text-danger">*</span>
-                    </label>
-                    <input class="form-control rounded-3 py-1 px-1" type="email">
+                    <label asp-for="Input.Email"></label>
+                    <input asp-for="Input.Email" class="form-control rounded-3 py-1 px-1" autocomplete="email" maxlength="254" required>
+                    <span asp-validation-for="Input.Email" class="text-danger"></span>
                 </div>
 
                 <div class="mb-4">
-                    <label>
-                        Your message: <span class="text-danger">*</span>
-                    </label>
-                    <textarea class="form-control rounded-3 py-1 px-1" rows="7"></textarea>
+                    <label asp-for="Input.Message"></label>
+                    <textarea asp-for="Input.Message" class="form-control rounded-3 py-1 px-1" rows="7" maxlength="4000" required></textarea>
+                    <span asp-validation-for="Input.Message" class="text-danger"></span>
                 </div>
 
-                <button class="btn btn-primary btn-lg rounded-3 text-uppercase py-1 px-3" type="submit" role="button">Send Enquiry</button>
+                <button class="btn btn-primary btn-lg rounded-3 text-uppercase py-1 px-3" type="submit">Send Enquiry</button>
             </form>
             <!-- End Contact Form -->
         </div>
@@ -62,7 +65,7 @@
                 </div>
                 <div class="col">
                     <p class="g-color-gray-dark-v3 mb-2">
-                        Email: <a class="g-color-gray-dark-v4" href="mailto:mark@codebuilddeploy.com">mark@codebuilddeploy.com</a>
+                        Email: <a class="g-color-gray-dark-v4" href="mailto:@CodeBuildDeploy.Services.ContactEmailSender.ContactAddress">@CodeBuildDeploy.Services.ContactEmailSender.ContactAddress</a>
                     </p>
                 </div>
             </div>

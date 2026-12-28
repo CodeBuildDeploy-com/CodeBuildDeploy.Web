@@ -13,6 +13,7 @@ using Serilog.Formatting.Json;
 using Serilog.Extensions.Hosting;
 
 using CodeBuildDeploy.Repositories;
+using CodeBuildDeploy.Services;
 using CodeBuildDeploy.Web.DI;
 
 var logConfiguration = new LoggerConfiguration().Enrich.FromLogContext().WriteTo.Async(a => a.Console(new JsonFormatter()));
@@ -79,6 +80,7 @@ static async Task ConfigureServicesAsync(WebApplicationBuilder builder)
     builder.Services.ConfigureAuthentication(builder.Configuration);
 
     builder.Services.AddRazorPages();
+    builder.Services.AddTransient<ContactEmailSender>();
     builder.Services.AddTransient<IBlogRepository, BlogRepository>();
     builder.Services.AddSingleton(TimeProvider.System);
     builder.Services.AddSingleton<BlogNavigation>();
