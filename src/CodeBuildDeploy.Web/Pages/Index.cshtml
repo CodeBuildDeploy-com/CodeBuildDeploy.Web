@@ -3,7 +3,7 @@
 
 <!-- Page Content -->
 <div class="overflow-hidden">
-    <div class="container content-space-1 content-space-b-lg-3">
+    <div id="articles" class="container content-space-1 content-space-b-lg-3">
 
         <!-- Content Row -->
         <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 gx-7">
@@ -17,6 +17,44 @@
 
         </div>
         <!-- End Content Row -->
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav aria-label="Article pages">
+                <ul class="pagination justify-content-center flex-wrap mb-0">
+                    @if (Model.PageNumber > 1)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" asp-page="/Index" asp-route-pageNumber="@(Model.PageNumber - 1)"
+                               asp-fragment="articles" rel="prev">Previous</a>
+                        </li>
+                    }
+                    @for (var number = 1; number <= Model.TotalPages; number++)
+                    {
+                        if (number == Model.PageNumber)
+                        {
+                            <li class="page-item active">
+                                <span class="page-link" aria-current="page">@number</span>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="page-item">
+                                <a class="page-link" asp-page="/Index" asp-route-pageNumber="@number"
+                                   asp-fragment="articles" aria-label="Page @number">@number</a>
+                            </li>
+                        }
+                    }
+                    @if (Model.PageNumber < Model.TotalPages)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" asp-page="/Index" asp-route-pageNumber="@(Model.PageNumber + 1)"
+                               asp-fragment="articles" rel="next">Next</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
 
     </div>
 </div>
