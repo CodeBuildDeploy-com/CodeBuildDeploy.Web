@@ -15,6 +15,7 @@ public class ViewBlogEntryModel : PageModel
     private readonly ILogger<ViewBlogEntryModel> _logger;
 
     private readonly IBlogRepository _blogsRepository;
+    private readonly BlogNavigation _navigation;
     private readonly TimeProvider _clock;
 
     [ViewData]
@@ -25,6 +26,8 @@ public class ViewBlogEntryModel : PageModel
 
     [BindProperty(SupportsGet = true)]
     public Post? Post { get; set; }
+
+    public RecentArticle[] RelatedArticles { get; private set; } = [];
 
     public string? ModifiedAge
     {
@@ -39,10 +42,12 @@ public class ViewBlogEntryModel : PageModel
         }
     }
 
-    public ViewBlogEntryModel(ILogger<ViewBlogEntryModel> logger, IBlogRepository blogsRepository, TimeProvider clock)
+    public ViewBlogEntryModel(ILogger<ViewBlogEntryModel> logger, IBlogRepository blogsRepository,
+        BlogNavigation navigation, TimeProvider clock)
     {
         _logger = logger;
         _blogsRepository = blogsRepository;
+        _navigation = navigation;
         _clock = clock;
     }
 
@@ -62,6 +67,7 @@ public class ViewBlogEntryModel : PageModel
 
             Title = Post.Title;
             Message = Post.Description;
+            RelatedArticles = await _navigation.GetRelatedArticlesAsync(Post, HttpContext.RequestAborted);
 
             _logger.LogInformation("Viewing Blog: '{0}'", Post.Title);
 

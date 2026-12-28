@@ -32,6 +32,12 @@ public sealed class BlogNavigation(IBlogRepository repository, TimeProvider cloc
         return BuildRecentArticles(posts, DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime));
     }
 
+    public async Task<RecentArticle[]> GetRelatedArticlesAsync(Post currentPost, CancellationToken cancellationToken)
+    {
+        var posts = await GetPostsAsync(cancellationToken);
+        return BuildRelatedArticles(currentPost, posts, DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime));
+    }
+
     private async Task<IList<Post>> GetPostsAsync(CancellationToken cancellationToken)
     {
         await _refresh.WaitAsync(cancellationToken);
@@ -88,6 +94,35 @@ public sealed class BlogNavigation(IBlogRepository repository, TimeProvider cloc
             .ThenBy(article => article.Post.Title, StringComparer.OrdinalIgnoreCase)
             .ThenBy(article => article.Post.UrlSlug, StringComparer.Ordinal)
             .Take(12)
+            .ToArray();
+    }
+
+    public static RecentArticle[] BuildRelatedArticles(Post currentPost, IEnumerable<Post> posts, DateOnly today)
+    {
+        var tags = currentPost.Tags?.Select(tag => tag.Name)
+            .Where(name => !string.IsNullOrWhiteSpace(name))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase) ?? [];
+        var categoryName = currentPost.Category?.Name;
+
+        return PublishedArticles(posts, today)
+            .Where(post => !string.Equals(post.UrlSlug, currentPost.UrlSlug, StringComparison.OrdinalIgnoreCase))
+            .Select(post => new
+            {
+                Post = post,
+                MatchingTags = post.Tags?.Select(tag => tag.Name).Intersect(tags, StringComparer.OrdinalIgnoreCase).Count() ?? 0,
+                SameCategory = !string.IsNullOrWhiteSpace(categoryName)
+                    && string.Equals(post.Category?.Name, categoryName, StringComparison.OrdinalIgnoreCase),
+                Date = GetLatestDate(post, today)
+            })
+            .Where(article => article.MatchingTags > 0 || article.SameCategory)
+            .OrderByDescending(article => article.MatchingTags)
+            .ThenByDescending(article => article.Date)
+            .ThenByDescending(article => article.Post.PostedOn)
+            .ThenBy(article => article.Post.Title, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(article => article.Post.UrlSlug, StringComparer.Ordinal)
+            .DistinctBy(article => article.Post.UrlSlug, StringComparer.OrdinalIgnoreCase)
+            .Take(3)
+            .Select(article => new RecentArticle(article.Post, article.Date, GetBadge(article.Post, today)))
             .ToArray();
     }
 

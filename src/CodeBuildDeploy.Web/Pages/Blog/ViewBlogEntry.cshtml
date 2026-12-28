@@ -43,6 +43,23 @@
 </div>
 <!-- End Blog Post Tags -->
 
+@if (Model.RelatedArticles.Length > 0)
+{
+    <section class="container content-space-b-2 content-space-b-lg-3" aria-labelledby="related-articles-heading">
+        <div class="w-lg-65 text-center mx-lg-auto mb-7">
+            <h3 id="related-articles-heading">Related articles</h3>
+        </div>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-5">
+            @foreach (var article in Model.RelatedArticles)
+            {
+                <div class="col">
+                    <partial name="_BlogArticleCard" model="article" />
+                </div>
+            }
+        </div>
+    </section>
+}
+
 <!-- Blog Post Author -->
 @if (Model.Post?.Author is { } author)
 {

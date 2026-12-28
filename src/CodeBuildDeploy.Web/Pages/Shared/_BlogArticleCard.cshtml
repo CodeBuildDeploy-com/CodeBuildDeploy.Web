@@ -1,0 +1,51 @@
+@model CodeBuildDeploy.Repositories.RecentArticle
+@using System.Globalization
+@using System.Linq
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Environment
+
+@{
+    var post = Model.Post;
+    var files = Environment.WebRootFileProvider;
+    var directory = files.GetDirectoryContents("img/blog")
+        .FirstOrDefault(file => file.IsDirectory && string.Equals(file.Name, post.Content, StringComparison.OrdinalIgnoreCase));
+    string? imagePath = null;
+    if (directory != null)
+    {
+        var images = files.GetDirectoryContents($"img/blog/{directory.Name}");
+        var image = images.FirstOrDefault(file => !file.IsDirectory && string.Equals(file.Name, "card.png", StringComparison.OrdinalIgnoreCase))
+            ?? images.FirstOrDefault(file => !file.IsDirectory && string.Equals(file.Name, "card.jpg", StringComparison.OrdinalIgnoreCase));
+        if (image != null)
+            imagePath = $"~/img/blog/{directory.Name}/{image.Name}";
+    }
+}
+
+<a class="card card-ghost card-transition-zoom h-100" asp-area="" asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="@post.UrlSlug">
+    @if (imagePath != null)
+    {
+        <div class="card-pinned card-transition-zoom-item">
+            <img class="card-img" src="@Url.Content(imagePath)" alt="@post.Title">
+            @if (Model.Badge != null)
+            {
+                <span class="badge bg-dark text-white card-pinned-top-end">@Model.Badge</span>
+            }
+        </div>
+    }
+
+    <div class="card-body">
+        @if (imagePath == null && Model.Badge != null)
+        {
+            <span class="badge bg-dark text-white">@Model.Badge</span>
+        }
+        <p class="card-text text-uppercase text-black-50 small">@post.PostedOn.ToString("d MMMM yyyy", CultureInfo.InvariantCulture)</p>
+        @if (!string.IsNullOrWhiteSpace(post.Category?.Name))
+        {
+            <div class="text-uppercase text-dark fw-bold small">@post.Category.Name</div>
+        }
+        <h4>@post.Title</h4>
+        <p class="card-text">@post.Description</p>
+    </div>
+
+    <div class="card-footer">
+        <span class="card-link">Read more</span>
+    </div>
+</a>
