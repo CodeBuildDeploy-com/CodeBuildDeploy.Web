@@ -1,28 +1,26 @@
 <article class="container pt-10 pb-5">
     <div class="row justify-content-center">
         <div class="col-lg-12">
-            <div class="row g-4 align-items-start mb-3">
-                <div class="col-lg-5">
-                    <p>
-                        A set of Azure subscriptions provides compute, networking, storage and managed services to the HomeLab.
-                        Azure-hosted workloads sit behind private network endpoints. When a workload needs to serve a public
-                        website, the NanoPi R6S at the HomeLab edge receives the HTTPS traffic and forwards it over WireGuard
-                        to the private Azure frontend.
-                    </p>
-                </div>
-                <div class="col-lg-7">
+            <div class="clearfix">
+                <div class="col-lg-7 float-lg-end ps-lg-4 mb-3">
                     <img class="img-fluid rounded-3" src="~/img/blog/HomeLabAzureInfrastructure/azure_portal.png"
                          width="900" height="426" alt="Azure portal favourites showing subscriptions, virtual machines and Kubernetes services">
                 </div>
-            </div>
+                <p>
+                    A set of Azure subscriptions provides compute, networking, storage and managed services to the HomeLab.
+                    Azure-hosted workloads sit behind private network endpoints. When a workload needs to serve a public
+                    website, the NanoPi R6S at the HomeLab edge receives the HTTPS traffic and forwards it over WireGuard
+                    to the private Azure frontend.
+                </p>
 
-            <h2 class="h4 mt-4">Azure as an extension of the HomeLab</h2>
-            <p>
-                The subscriptions group Azure resources and their access policies. Within Azure, virtual networks provide
-                private addresses for workloads and their frontends. A WireGuard peer on an Azure VM connects the relevant
-                virtual network to the NanoPi. The NanoPi has routes for the private Azure endpoints it needs to reach,
-                keeping services that are only used inside the HomeLab off the public ingress path.
-            </p>
+                <h2 class="h4 mt-4">Azure as an extension of the HomeLab</h2>
+                <p>
+                    The subscriptions group Azure resources and their access policies. Within Azure, virtual networks provide
+                    private addresses for workloads and their frontends. A WireGuard peer on an Azure VM connects the relevant
+                    virtual network to the NanoPi. The NanoPi has routes for the private Azure endpoints it needs to reach,
+                    keeping services that are only used inside the HomeLab off the public ingress path.
+                </p>
+            </div>
 
             <h2 class="h4 mt-4">Public HTTPS through the NanoPi</h2>
             <p>
