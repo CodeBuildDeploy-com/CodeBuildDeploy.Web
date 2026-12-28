@@ -1,0 +1,113 @@
+<article class="container pt-10 pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-12">
+            <p>
+                Home Assistant brings the house controls and status into a single dashboard. It combines Philips Hue lighting,
+                room-by-room radiator controls, Aqara blinds and presence sensors, smart sockets, door and window contacts,
+                Nest Protect alarms and Frigate cameras. Home Assistant OS runs on the HomeLab's n2 Proxmox node in its own VM,
+                with 4 vCPUs, 8 GiB of RAM and a 32 GiB system disk. The
+                <a asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="homelab-proxmox-cluster">Proxmox cluster article</a>
+                covers the host and VM setup.
+            </p>
+
+            <h2 class="h4 mt-4">A custom dashboard for the house</h2>
+            <p>
+                The <strong>Home</strong> view is the starting point. Navigation chips lead to room views and to shared
+                pages for lights, heating, security, cameras and media. The room views put the controls for that space
+                together, so a light, radiator, blind or socket can be operated from the same page as its temperature
+                and sensor readings. The dedicated lighting and heating views provide whole-house controls, while
+                their chart views show how states and temperatures have changed over time.
+            </p>
+            <p>
+                The dashboard is maintained in YAML. <code>ui-lovelace.yaml</code> selects the Minimalist theme, imports
+                the UI Lovelace Minimalist button-card templates and includes individual files under <code>views/</code>.
+                Reusable button cards give the navigation and room controls a consistent layout. Mushroom cards present
+                compact status summaries, Mini Graph Card displays history, and Advanced Camera Card handles camera
+                views. The <a href="https://github.com/MarkPollard/HomeLab.HA.Dashboard">HomeLab dashboard repository</a>
+                contains the YAML, and the <a href="https://www.home-assistant.io/dashboards/dashboards/">Home Assistant dashboard guide</a>
+                explains how YAML dashboards are registered.
+            </p>
+            <pre class="bg-light rounded-3 p-3"><code>ui-lovelace.yaml
+└── views/
+    ├── Home and general controls
+    ├── Room views
+    ├── Lights and lighting history
+    ├── Heating and temperature charts
+    └── Security and camera views</code></pre>
+            <p>
+                The separate <a href="https://github.com/MarkPollard/HomeLab.HA.Configuration">Home Assistant configuration repository</a>
+                keeps template sensors for summaries such as the number of lights on, room temperatures and power readings.
+                That lets multiple dashboard views use the same summary without repeating the calculation in each card.
+            </p>
+
+            <h2 class="h4 mt-4">Lights, heating, blinds and sockets</h2>
+            <dl>
+                <dt>Philips Hue lighting</dt>
+                <dd>
+                    Home Assistant connects to the Hue Bridge. Room groups provide a single switch for the lights in a
+                    space, with individual controls for brightness and colour where supported. The Lights view brings
+                    those room groups together. See the <a href="https://www.home-assistant.io/integrations/hue/">Philips Hue integration</a>.
+                </dd>
+                <dt>Radiators and room temperature</dt>
+                <dd>
+                    The heating cards use each room's <code>climate</code> entity for the radiator setpoint. The heating
+                    views also show measured temperatures and, where sensors provide it, humidity. The charts help
+                    show how a room responds after the target temperature changes.
+                </dd>
+                <dt>Aqara blinds</dt>
+                <dd>
+                    The living-room blind appears as a <code>cover</code> entity. Its card provides the position controls
+                    alongside a separate battery reading so that maintenance can be checked from the same view.
+                </dd>
+                <dt>Smart plug sockets</dt>
+                <dd>
+                    The dashboard puts outlet switches in the relevant room. One double socket exposes two
+                    independently controlled outlets, so each appears as its own switch.
+                </dd>
+            </dl>
+
+            <h2 class="h4 mt-4">Presence, contact sensors and smoke alarms</h2>
+            <p>
+                Room presence sensors, including an Aqara FP2, provide occupancy status. Door and window contacts
+                report whether an opening is open or closed and appear in the room and security views. Camera-based
+                person occupancy is also displayed in Security. That is a separate signal from a room presence sensor
+                or a physical contact.
+            </p>
+            <p>
+                Google Nest Protect alarms show smoke, carbon monoxide and battery status on the dashboard. The alarms
+                retain their own audible alerts. In Home Assistant, Protect reporting is separate from the standard
+                Google Nest integration, whose Device Access API does not support smoke or CO alarms.
+                See the <a href="https://www.home-assistant.io/integrations/nest/">Google Nest integration documentation</a>.
+            </p>
+
+            <h2 class="h4 mt-4">Frigate cameras</h2>
+            <p>
+                Frigate runs in a separate VM and provides the camera feeds and person detections shown in Home
+                Assistant. The integration connects to Frigate on the local network, and both systems use the same
+                Mosquitto broker for detection and status events. Advanced Camera Card brings those streams into the
+                dashboard's security and camera views. The
+                <a asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="homelab-frigate">Frigate article</a>
+                covers the recorder, GPU, Coral and camera setup. See also the
+                <a href="https://docs.frigate.video/integrations/home-assistant/">Frigate integration guide</a>.
+            </p>
+
+            <h2 class="h4 mt-4">Zigbee2MQTT and the Sonoff coordinator</h2>
+            <p>
+                Proxmox gives the Home Assistant VM access to the Sonoff Zigbee 3.0 USB Dongle Plus. The Zigbee2MQTT
+                app uses the dongle with its <code>zstack</code> adapter and selects it through
+                <code>/dev/serial/by-id/</code>. That keeps the coordinator reference stable when Linux reassigns
+                names such as <code>/dev/ttyUSB0</code>. Zigbee2MQTT uses Mosquitto and MQTT discovery to register
+                devices and publish their state in Home Assistant. The Hue Bridge handles its lighting network
+                separately. See the Zigbee2MQTT guides for
+                <a href="https://www.zigbee2mqtt.io/guide/configuration/adapter-settings.html">adapter settings</a> and
+                <a href="https://www.zigbee2mqtt.io/guide/usage/integrations/home_assistant.html">Home Assistant discovery</a>.
+            </p>
+            <p>
+                When adding a Zigbee device, pair it through Zigbee2MQTT and check that MQTT discovery created the
+                expected entities. Give them stable names before adding cards or automations. After a VM restart,
+                check that Zigbee2MQTT has reconnected to the broker, then open a contact sensor and confirm its
+                dashboard state changes. Check a Hue light and a Frigate stream separately to verify those integrations.
+            </p>
+        </div>
+    </div>
+</article>
