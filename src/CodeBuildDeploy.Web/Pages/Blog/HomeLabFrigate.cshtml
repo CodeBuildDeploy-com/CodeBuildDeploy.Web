@@ -1,27 +1,33 @@
 <article class="container pt-10 pb-5">
     <div class="row justify-content-center">
         <div class="col-lg-12">
-            <p>
-                Frigate records ten IP cameras and detects objects locally on the HomeLab's <strong>n2</strong> Proxmox
-                node. It runs in Docker inside a Debian 13 VM. The Radeon 680M decodes video, a USB Coral runs the
-                Frigate+ detection model, and a separate disk holds recordings. The
-                <a asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="homelab-proxmox-cluster">Proxmox cluster article</a>
-                covers how n2 fits into the rest of the HomeLab.
-            </p>
+            <div class="clearfix">
+                <div class="col-lg-7 float-lg-end ps-lg-4 mb-3">
+                    <img class="img-fluid rounded-3" src="~/img/blog/HomeLabFrigate/dashboard_metrics.png"
+                         width="900" height="702" alt="Frigate dashboard showing system and detection metrics">
+                </div>
+                <p>
+                    Frigate records ten IP cameras and detects objects locally on the HomeLab's <strong>n2</strong> Proxmox
+                    node. It runs in Docker inside a Debian 13 VM. The Radeon 680M decodes video, a USB Coral runs the
+                    Frigate+ detection model, and a separate disk holds recordings. The
+                    <a asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="homelab-proxmox-cluster">Proxmox cluster article</a>
+                    covers how n2 fits into the rest of the HomeLab.
+                </p>
 
-            <h2 class="h4 mt-4">Debian 13 VM and hardware passthrough</h2>
-            <p>
-                The VM has 8 vCPUs, 12 GiB of RAM and a 50 GiB system disk. Proxmox passes the Radeon GPU and its
-                companion audio function through to Debian, along with the USB controller that hosts the Coral.
-                The controller assignment keeps the Coral available when Linux renumbers USB buses after a reboot.
-                Home Assistant uses a separate controller for its radio.
-            </p>
-            <p>
-                Debian should see the GPU render device and the USB accelerator before Docker is configured. The
-                HomeLab uses <code>/dev/dri/renderD128</code> for the GPU. On a system with more than one GPU, check
-                which render node corresponds to the intended device. See
-                <a href="https://docs.frigate.video/troubleshooting/gpu/">Frigate's GPU troubleshooting guide</a>.
-            </p>
+                <h2 class="h4 mt-4">Debian 13 VM and hardware passthrough</h2>
+                <p>
+                    The VM has 8 vCPUs, 12 GiB of RAM and a 50 GiB system disk. Proxmox passes the Radeon GPU and its
+                    companion audio function through to Debian, along with the USB controller that hosts the Coral.
+                    The controller assignment keeps the Coral available when Linux renumbers USB buses after a reboot.
+                    Home Assistant uses a separate controller for its radio.
+                </p>
+                <p>
+                    Debian should see the GPU render device and the USB accelerator before Docker is configured. The
+                    HomeLab uses <code>/dev/dri/renderD128</code> for the GPU. On a system with more than one GPU, check
+                    which render node corresponds to the intended device. See
+                    <a href="https://docs.frigate.video/troubleshooting/gpu/">Frigate's GPU troubleshooting guide</a>.
+                </p>
+            </div>
             <pre><code class="language-bash">ls -l /dev/dri/
 lsusb
 lsusb -t
