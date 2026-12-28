@@ -139,14 +139,13 @@ public sealed class BlogNavigation(IBlogRepository repository, TimeProvider cloc
 
     private static string? GetBadge(Post post, DateOnly today)
     {
-        var cutoff = today.AddYears(-1);
-        if (DateOnly.FromDateTime(post.PostedOn) >= cutoff)
+        if (DateOnly.FromDateTime(post.PostedOn) >= today.AddMonths(-6))
             return "New";
 
-        if (post.Modified is DateTime modified)
+        if (post.Modified is DateTime modified && modified > post.PostedOn)
         {
             var date = DateOnly.FromDateTime(modified);
-            if (date >= cutoff && date <= today)
+            if (date >= today.AddYears(-1) && date <= today)
                 return "Updated";
         }
 
