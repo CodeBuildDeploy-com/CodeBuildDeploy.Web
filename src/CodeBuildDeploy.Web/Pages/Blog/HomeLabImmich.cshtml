@@ -1,0 +1,80 @@
+<article class="container pt-10 pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-12">
+            <p>
+                Immich brings the HomeLab's existing photo and video collection into a searchable timeline. The originals
+                stay on the NAS, and Immich indexes them as an external library. Python album imports then use the existing
+                folder names to organise those assets into albums without uploading a second copy.
+            </p>
+
+            <h2 class="h4 mt-4">Immich on the Proxmox media node</h2>
+            <p>
+                Immich runs in a Debian LXC on <strong>n3</strong>, the HomeLab's media node. The container has 4 vCPUs,
+                6 GiB of RAM and a 40 GiB root disk. The web and machine-learning services run under systemd alongside
+                PostgreSQL 16 and Redis. The
+                <a asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="homelab-proxmox-cluster">Proxmox cluster article</a>
+                covers how n3 fits into the rest of the HomeLab.
+            </p>
+            <p>
+                The NAS on n1 exports the picture collection over SMB. The n3 host mounts the share and passes its
+                <code>Pictures</code> directory into the LXC at <code>/mnt/pictures</code>. Immich uses import paths as
+                seen from inside the LXC. For example, a folder under <code>/mnt/pictures</code> can be added to an
+                external library and scanned from Immich's administration page.
+                See <a href="https://docs.immich.app/features/libraries/">Immich's external library documentation</a>.
+            </p>
+            <pre class="bg-light rounded-3 p-3"><code>NAS on n1
+  → SMB share mounted on n3
+  → /mnt/pictures inside the Immich LXC
+  → External library scan
+  → Immich timeline and albums</code></pre>
+
+            <h2 class="h4 mt-4">Rebuild imported albums with Python</h2>
+            <p>
+                The external library scan adds the photos and videos to Immich. To preserve the organisation of the
+                imported folders, the HomeLab runs <code>immich_auto_album.py</code> from the
+                <a href="https://github.com/Salvoxia/immich-folder-album-creator">Immich Folder Album Creator project</a>.
+                The script reads asset paths through the Immich API, derives album names from the folders, and adds
+                those existing assets to the corresponding albums.
+            </p>
+            <ol>
+                <li>Add the folder containing the imported albums to the external library and let the scan finish.</li>
+                <li>Choose the folder depth that represents an album. With one level, folders such as <code>Summer holiday</code> become individual albums under the selected import root.</li>
+                <li>Run the Python script with that root, the Immich API URL and an API key belonging to the library owner. Check the resulting album names and photo counts in Immich.</li>
+            </ol>
+            <p>
+                The example uses a key file readable by the operator, with paths and a hostname to substitute for the
+                local environment. Use the script release and Python dependencies that match the installed Immich version.
+                See the <a href="https://github.com/Salvoxia/immich-folder-album-creator#readme">script usage and compatibility notes</a>.
+            </p>
+            <pre><code class="language-bash">python3 immich_auto_album.py \
+    --mode CREATE \
+    --album-levels 1 \
+    --api-key-type file \
+    "/mnt/pictures/Imported albums" \
+    "https://immich.example/api/" \
+    "$HOME/.config/immich/album-import.key"</code></pre>
+            <p>
+                When a new batch arrives, rescan the external library first, then run the album import again. Start with
+                a single import folder when testing a new naming rule. The script can match files that already belong
+                to another album with <code>--find-assets-in-albums</code>, which is useful when different passes build
+                overlapping collections.
+            </p>
+
+            <h2 class="h4 mt-4">Maintenance and recovery</h2>
+            <p>
+                After restarting the container or updating Immich, check that the NAS mount is available before running
+                a scan. Then open an imported album and verify that the original and its thumbnail load. The commands
+                below run inside the LXC and check the mount and the Immich services.
+            </p>
+            <pre><code class="language-bash">findmnt --mountpoint /mnt/pictures
+systemctl is-active immich-web immich-ml
+df -h / /mnt/pictures</code></pre>
+            <p>
+                The NAS holds the originals, while PostgreSQL holds Immich's album memberships and other metadata.
+                The Proxmox guest backup excludes the NAS bind mount. Recovery therefore needs both a database backup
+                and independent protection for the picture collection. Keeping the same import paths on restore lets
+                Immich find the original files again. See <a href="https://docs.immich.app/administration/backup-and-restore/">Immich's backup and restore guide</a>.
+            </p>
+        </div>
+    </div>
+</article>
