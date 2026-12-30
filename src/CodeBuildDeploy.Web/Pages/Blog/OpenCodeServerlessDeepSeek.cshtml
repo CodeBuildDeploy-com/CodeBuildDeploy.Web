@@ -1,0 +1,129 @@
+<article class="container pt-10 pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-12">
+            <div class="clearfix">
+                <div class="col-lg-7 float-lg-end ps-lg-4 mb-3">
+                    <img class="img-fluid rounded-3" src="~/img/blog/OpenCodeServerlessDeepSeek/terminal.png"
+                         width="1200" height="585" alt="OpenCode terminal with DeepSeek V4.1 Flash selected through Fireworks AI">
+                </div>
+                <p>
+                    OpenCode runs in your terminal and works with the files in your repository. With serverless DeepSeek,
+                    Microsoft Foundry or Fireworks AI runs the model and charges for inference, so you don't need a GPU on
+                    your workstation. This setup adds both providers to one OpenCode V2 configuration so you can switch
+                    between them from the model picker.
+                </p>
+
+                <h2 class="h4 mt-4">Install OpenCode on Windows</h2>
+                <p>Install Node.js LTS with WinGet. The installer includes npm, which installs the OpenCode V2 CLI.</p>
+                <pre><code class="language-powershell">winget install --id OpenJS.NodeJS.LTS --exact</code></pre>
+                <p>Open a fresh PowerShell window so it picks up the updated PATH, then run:</p>
+                <pre><code class="language-powershell">node --version
+npm.cmd install --global @@opencode/cli
+opencode --version</code></pre>
+                <p>
+                    <code>npm.cmd</code> runs the Windows npm launcher directly from PowerShell.
+                    See the <a href="https://opencode.ai/docs/">OpenCode installation guide</a> for other platforms.
+                </p>
+            </div>
+
+            <h2 class="h4 mt-4">Get the endpoint, model ID and API key</h2>
+            <ul>
+                <li>
+                    <strong>Microsoft Foundry:</strong> In the model catalog, deploy <code>DeepSeek-V4-Flash</code> as
+                    Global Standard if it is available in your subscription. Check the
+                    <a href="https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability">Foundry region availability table</a>.
+                    From the deployment, note the API key, deployment name and resource hostname. The example uses
+                    the <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/api-version-lifecycle#model-support">OpenAI-compatible v1 API</a>
+                    on <code>https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/openai/v1</code>.
+                    Use the deployment name shown in Foundry for <code>modelID</code>; it can differ from the catalog name.
+                </li>
+                <li>
+                    <strong>Fireworks AI:</strong> Create an API key in Fireworks and use the
+                    <a href="https://docs.fireworks.ai/api-reference/post-chatcompletions">Fireworks inference URL</a>.
+                    The <a href="https://fireworks.ai/models/deepseek-ai/deepseek-v4p1-flash/">DeepSeek V4.1 Flash model card</a>
+                    shows serverless support and the full model path, <code>accounts/fireworks/models/deepseek-v4p1-flash</code>.
+                    You can call that path directly on Fireworks without creating a dedicated deployment.
+                </li>
+            </ul>
+
+            <h2 class="h4 mt-4">Configure both providers in opencode.json</h2>
+            <p>
+                On Windows, save this in <code>%USERPROFILE%\.config\opencode\opencode.json</code> for use across projects.
+                If you set <code>XDG_CONFIG_HOME</code>, use its <code>opencode</code> subdirectory instead. If you
+                already have a config, merge the two entries into its <code>providers</code> object. Replace
+                <code>YOUR-FOUNDRY-RESOURCE</code> and, if needed, the Foundry <code>modelID</code>. Both base URLs stop
+                before <code>/chat/completions</code>, which OpenCode adds.
+            </p>
+            <pre><code class="language-json">{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "foundry-deepseek": {
+      "name": "Microsoft Foundry",
+      "env": ["FOUNDRY_API_KEY"],
+      "package": "@@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/openai/v1"
+      },
+      "headers": {
+        "api-key": "{env:FOUNDRY_API_KEY}"
+      },
+      "models": {
+        "deepseek-v4-flash": {
+          "name": "DeepSeek V4 Flash",
+          "modelID": "DeepSeek-V4-Flash",
+          "capabilities": { "tools": true },
+          "compatibility": { "reasoningField": "reasoning_content" }
+        }
+      }
+    },
+    "fireworks-deepseek": {
+      "name": "Fireworks AI",
+      "env": ["FIREWORKS_API_KEY"],
+      "package": "@@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://api.fireworks.ai/inference/v1"
+      },
+      "models": {
+        "deepseek-v4p1-flash": {
+          "name": "DeepSeek V4.1 Flash",
+          "modelID": "accounts/fireworks/models/deepseek-v4p1-flash",
+          "capabilities": { "tools": true },
+          "compatibility": { "reasoningField": "reasoning_content" }
+        }
+      }
+    }
+  }
+}</code></pre>
+            <p>
+                The config references environment variables so the keys stay out of JSON and Git. From your repository
+                directory, use PowerShell 7 to enter the keys without showing them on screen. Then start a standalone
+                OpenCode session so the server inherits those variables from the current shell.
+            </p>
+            <pre><code class="language-powershell">$env:FOUNDRY_API_KEY = Read-Host "Microsoft Foundry API key" -MaskInput
+$env:FIREWORKS_API_KEY = Read-Host "Fireworks AI API key" -MaskInput
+opencode --standalone</code></pre>
+
+            <h2 class="h4 mt-4">Select and switch models</h2>
+            <p>
+                In OpenCode, type <code>/models</code>. Choose <strong>DeepSeek V4 Flash</strong> under
+                <strong>Microsoft Foundry</strong> or <strong>DeepSeek V4.1 Flash</strong> under
+                <strong>Fireworks AI</strong>. Run <code>/models</code> again to switch in the current session.
+            </p>
+            <p>
+                For a default, add <code>"model": "foundry-deepseek/deepseek-v4-flash"</code> at the top level of
+                <code>opencode.json</code>, alongside <code>providers</code>. OpenCode uses
+                <code>provider-id/model-alias</code> here; the provider's actual deployment name or model path
+                belongs in <code>modelID</code>. To try Fireworks for a single prompt without changing your default,
+                run this from the PowerShell window where you entered the keys:
+            </p>
+            <pre><code class="language-powershell">opencode run --standalone --model fireworks-deepseek/deepseek-v4p1-flash "Reply with OK."</code></pre>
+            <p>
+                If a model doesn't appear, check that its key is set in the same shell and that OpenCode loaded the
+                config. If it appears but the request fails, check that the Foundry deployment name matches exactly
+                or that the Fireworks model card still lists serverless support.
+                See the OpenCode guides for <a href="https://opencode.ai/docs/providers/">providers</a> and
+                <a href="https://opencode.ai/docs/models/">model selection</a>.
+            </p>
+        </div>
+    </div>
+</article>
