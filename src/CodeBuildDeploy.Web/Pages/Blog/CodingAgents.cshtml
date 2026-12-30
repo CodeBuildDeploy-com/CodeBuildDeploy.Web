@@ -1,0 +1,193 @@
+<article class="container pt-10 pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-12">
+            <div class="clearfix">
+                <div class="col-lg-7 float-lg-end ps-lg-4 mb-3">
+                    <img class="img-fluid rounded-3" src="~/img/blog/CodingAgents/coding-agents.png"
+                         width="1200" height="600"
+                         alt="Coding Agents logo grid: OpenCode, Anthropic, OpenAI, Meta, DeepSeek, Qwen, Kimi, Microsoft and Fireworks AI">
+                </div>
+                <p>
+                    A coding agent combines a language model with tools that can inspect a repository, edit files and run
+                    commands. Instead of supplying a single completion, it can search for the relevant code, propose a change,
+                    run a test, read the failure and revise its patch. The terminal is a good place to use one: the agent
+                    starts in the same repository and can use the same build and test commands as the rest of the team.
+                </p>
+
+                <h2 class="h4 mt-4">What agentic coding looks like</h2>
+                <p>
+                    Give the agent a task with a finish line. For example: “Add CSV export to the existing report command.
+                    Preserve the current console output and use the existing CSV library. Run the report tests and summarise
+                    the diff.” Start by asking it to inspect the code and outline the change. Then let it edit and test on
+                    a branch, review the diff yourself, and check what actually ran before merging.
+                </p>
+                <p>
+                    A test result is better evidence than the agent saying it is done. Keep shell, network and write
+                    permissions narrow, and require approval for actions such as publishing packages or deploying.
+                    The model supplies the reasoning; the CLI controls what it can do in your workspace. Where the model
+                    runs determines where your prompts and any code or command output included in them are processed.
+                </p>
+            </div>
+
+            <h2 class="h4 mt-4">Three terminal coding agents</h2>
+            <h3 class="h5 mt-4">OpenCode</h3>
+            <p>
+                Run <code>opencode</code> from the repository. In OpenCode V2, use <code>/connect</code> to connect a
+                provider and <code>/models</code> to pick a model for the session. Use <code>opencode run</code> for
+                a one-off prompt from the shell. OpenCode is a good fit when you want one interface for comparing
+                hosted providers and local models. With a custom endpoint, check that the chosen model and server
+                support tool calls as well as ordinary chat.
+            </p>
+            <pre><code class="language-bash">opencode run "Explain how this repository is built and tested."</code></pre>
+            <p>
+                See the <a href="https://opencode.ai/docs/cli/">OpenCode CLI guide</a> and
+                <a asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="opencode-serverless-deepseek">OpenCode with serverless DeepSeek models</a>
+                for the Windows installation and Foundry and Fireworks configuration.
+            </p>
+
+            <h3 class="h5 mt-4">Claude Code</h3>
+            <p>
+                Start <code>claude</code> inside the project, then sign in using a supported Claude account or
+                configure a supported API billing route. Use <code>/permissions</code> to review tool access and
+                <code>/model</code> to switch between available Claude models. The CLI is a good fit when you want
+                Anthropic's models and the workflow built around them. A <code>CLAUDE.md</code> file can tell Claude
+                Code how to build, test and work in that repository.
+            </p>
+            <pre><code class="language-bash">claude -p "Explain how this repository is built and tested."</code></pre>
+            <p>See the <a href="https://code.claude.com/docs/en/quickstart">Claude Code quickstart</a>.</p>
+
+            <h3 class="h5 mt-4">Codex</h3>
+            <p>
+                Run <code>codex</code> from the project and sign in with ChatGPT or use an API key with separate
+                billing. Use <code>/model</code> to pick an available model and <code>/permissions</code> to review
+                approval settings. Codex can use repository instructions in <code>AGENTS.md</code>, and
+                <code>codex exec</code> gives scripts a non-interactive entry point. It is a natural fit if you
+                already use ChatGPT or want OpenAI's models in a terminal workflow.
+            </p>
+            <pre><code class="language-bash">codex exec "Explain how this repository is built and tested."</code></pre>
+            <p>See the <a href="https://developers.openai.com/codex/cli">Codex CLI guide</a>.</p>
+
+            <h2 class="h4 mt-4">Which language models are best for coding?</h2>
+            <p>
+                Start with a fast, capable model for routine edits and move up to a stronger reasoning model when
+                several files or systems have to change together. The examples below were checked in December 2026.
+                They are a shortlist by use case: the model, the agent's tools, the context you supply and the
+                repository's tests all affect the result.
+            </p>
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead>
+                        <tr><th scope="col">Family</th><th scope="col">Where to try it</th><th scope="col">Trade-offs</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row"><a href="https://platform.claude.com/docs/en/models/overview">Anthropic Claude</a></th>
+                            <td>Sonnet 5.6 is a balanced starting point for everyday changes and reviews. Try Opus 5.6 for multi-file refactors or tasks that need several rounds of investigation.</td>
+                            <td>Opus costs more per API token than Sonnet. Budget for long tool loops, and check plan limits if using Claude Code through a subscription.</td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><a href="https://developers.openai.com/codex/models">OpenAI GPT</a></th>
+                            <td>GPT-6.2 Sol is a general starting point in Codex. Try GPT-6.3 Astra, when available, for demanding end-to-end changes that need sustained reasoning.</td>
+                            <td>Higher effort can take longer and use more of your allowance. Model and effort options depend on the account and how you connect.</td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><a href="https://www.llama.com/models/llama-4/">Meta Llama</a></th>
+                            <td>Llama 4 Scout and Maverick are open-weight generalists with text and image input. Try them if you need a model you can host yourself and want coding alongside other tasks.</td>
+                            <td>These are large models even though only a subset of parameters is active per token. Check the licence, runtime support and tool reliability before adopting one as your main coding model.</td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><a href="https://api-docs.deepseek.com/">DeepSeek</a></th>
+                            <td>Try the V4.1 Flash family for everyday coding and V4 Pro where your provider offers it for harder debugging. Flash is a useful option when serving cost matters.</td>
+                            <td>Model versions, tool support and availability vary across hosts. Compare total tokens and elapsed time on a real task: a low token price does not guarantee a cheap run.</td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><a href="https://github.com/QwenLM/Qwen3-Coder">Qwen</a></th>
+                            <td>Qwen3-Coder-30B-A3B-Instruct is a practical quantised local candidate; Qwen3-Coder-Next is an option on a larger machine. Both target coding workflows.</td>
+                            <td>Coder-Next has 80B total parameters despite activating about 3B per token. Verify that the runtime uses the right chat template and tool parser for the exact checkpoint.</td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><a href="https://platform.kimi.ai/docs/get-your-api-key">Moonshot Kimi</a></th>
+                            <td>Try Kimi K3.1 Pro for longer coding tasks with many tool calls, or K3.2 Flash for faster routine work and higher-volume runs.</td>
+                            <td>The Pro and Flash versions have different price and latency profiles. Check provider support for the model and test how it handles long transcripts, tool calls and retries.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>
+                To choose for your team, run the same small bug fix, test-writing task and multi-file change with each
+                candidate. Keep the prompt, checkout and permissions comparable. Compare passing tests, diff quality,
+                human interventions, elapsed time and cost per accepted change.
+            </p>
+
+            <h2 class="h4 mt-4">Where to run the model</h2>
+            <h3 class="h5 mt-4">Microsoft Foundry and Fireworks AI</h3>
+            <p>
+                <strong>Microsoft Foundry</strong> is a good starting point if your team already manages identity,
+                networking and billing in Azure. You select a model and deployment type, then point the CLI at its
+                inference endpoint. Standard, Global Standard and Data Zone Standard are pay-per-token options where
+                supported, with different processing boundaries; provisioned deployments reserve throughput. Check
+                <a href="https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types">deployment types</a>
+                and regional availability for the model before relying on a particular quota or data location.
+            </p>
+            <p>
+                <strong>Fireworks AI</strong> provides a managed OpenAI-compatible inference API with a
+                <a href="https://fireworks.ai/models?deployment=serverless">serverless model catalogue</a>. For a
+                serverless model, use its published model ID and pay for usage without provisioning GPUs.
+                A model marked as on-demand only needs a dedicated deployment. Fireworks is useful for trying several
+                model families behind one endpoint. Check current availability, rate limits and data-handling terms
+                before sending repository content to either host.
+            </p>
+
+            <h3 class="h5 mt-4">Local inference: GPU VRAM, unified memory and system RAM</h3>
+            <p>
+                Run an open-weight model with a runtime such as <a href="https://docs.ollama.com/">Ollama</a>,
+                <a href="https://lmstudio.ai/docs">LM Studio</a> or
+                <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>, then connect an agent that supports
+                the local endpoint. With a discrete GPU, <strong>VRAM</strong> is the fast memory on the card; system
+                RAM cannot replace it at the same speed. On Apple silicon, <strong>unified memory</strong> is shared
+                by the CPU, GPU, OS and other applications. CPU-only inference or partial GPU offload can use ordinary
+                <strong>system RAM</strong> (typically DDR4 or DDR5 on a PC), but expect slower generation,
+                especially when a large model spills off the GPU.
+            </p>
+            <p>
+                Four-bit weights start at roughly half a byte per parameter before format overhead. A 30B model
+                starts around 15 GB for raw weights alone. Budget extra for the runtime, the
+                <a href="https://docs.ollama.com/context-length">context cache</a>, concurrent requests and
+                other applications. The ranges below are starting points for one session at modest context lengths;
+                check the exact quantised file size and leave free memory before increasing context.
+            </p>
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead>
+                        <tr><th scope="col">Model size at about 4-bit</th><th scope="col">Discrete GPU VRAM</th><th scope="col">Installed unified memory</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><th scope="row">7–8B</th><td>8–12 GB</td><td>16 GB for short contexts; 24 GB gives more headroom</td></tr>
+                        <tr><th scope="row">14B</th><td>12–16 GB</td><td>24–32 GB</td></tr>
+                        <tr><th scope="row">30–32B</th><td>24 GB as a starting point</td><td>32–48 GB</td></tr>
+                        <tr><th scope="row">70–80B</th><td>48 GB can be tight; 64 GB or more leaves room for context</td><td>64–96 GB or more</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>
+                For CPU inference or offload, 32 GB of system RAM is a useful starting point for smaller models,
+                64 GB gives a 30–32B model more room, and 96–128 GB is a more practical budget for experimenting
+                with 70–80B. Capacity only tells you whether the model fits. Memory bandwidth and context size
+                determine whether it feels responsive. Size mixture-of-experts models from their total weights,
+                not their active parameter count, and start with a short context before opening a large repository.
+            </p>
+
+            <h3 class="h5 mt-4">Claude and ChatGPT subscriptions</h3>
+            <p>
+                A subscription gives you hosted model access through a supported login. With
+                <a href="https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan">Claude Pro, Max or Ultra</a>,
+                sign in to Claude Code with the subscribed account. Usage limits are shared with Claude, and an
+                <code>ANTHROPIC_API_KEY</code> can switch the CLI to separate API billing. With
+                <a href="https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan">a ChatGPT plan with Codex access</a>,
+                sign in to Codex using ChatGPT; available models and limits depend on the plan.
+                Check the plan's rules for usage, credits and overages. For scripts or team workloads, a metered API
+                key gives you a separate usage and billing path; a subscription login is not a general-purpose API key.
+            </p>
+        </div>
+    </div>
+</article>
