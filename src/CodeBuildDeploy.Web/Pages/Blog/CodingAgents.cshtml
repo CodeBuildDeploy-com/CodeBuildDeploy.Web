@@ -69,6 +69,17 @@
             <pre><code class="language-bash">codex exec "Explain how this repository is built and tested."</code></pre>
             <p>See the <a href="https://developers.openai.com/codex/cli">Codex CLI guide</a>.</p>
 
+            <h3 class="h5 mt-4">Google Antigravity CLI</h3>
+            <p>
+                Run <code>agy</code> from your repository. Google's
+                <a href="https://geminicli.com/docs/get-started/authentication/">Gemini CLI documentation</a>
+                directs free and Google One users to Antigravity CLI, which replaced Gemini CLI for those accounts
+                in June 2026. Sign in with a personal Google account for the free or subscription allowance,
+                or use a supported <a href="https://antigravity.google/docs/plans/">pay-as-you-go setup</a>
+                for metered API access. See the
+                <a href="https://antigravity.google/docs/getting-started/?tab=cli">Antigravity CLI guide</a>.
+            </p>
+
             <h2 class="h4 mt-4">Which language models are best for coding?</h2>
             <p>
                 Start with a model you trust to handle most changes in your repository. Save the models that cost
@@ -97,6 +108,11 @@
                             <th scope="row"><a href="https://developers.openai.com/codex/models">OpenAI GPT</a></th>
                             <td>GPT-6.2 Sol is a general starting point in Codex. Try GPT-6.3 Astra, when available, for demanding end-to-end changes that need sustained reasoning.</td>
                             <td>Higher effort can take longer and use more of your allowance. Model and effort options depend on the account and how you connect.</td>
+                        </tr>
+                        <tr>
+                            <th scope="row"><a href="https://docs.cloud.google.com/gemini/platform/models/gemini/4-neon">Google Gemini</a></th>
+                            <td>Try Gemini Neon for multi-step coding and work that combines code with screenshots or design documents. Gemini Carbon is an option for more demanding reasoning.</td>
+                            <td>Carbon costs more per token than Neon on Google Cloud's standard global tier. Access to frontier models varies by account, region and endpoint, so check what your CLI can actually select.</td>
                         </tr>
                         <tr>
                             <th scope="row"><a href="https://www.llama.com/models/llama-4/">Meta Llama</a></th>
@@ -148,11 +164,31 @@
                 <a href="https://fireworks.ai/pricing">billed per GPU-second</a> rather than per token.
             </p>
             <p>
+                <strong>Google Cloud's Gemini platform</strong> is the managed route for Gemini in a Google Cloud
+                project. Existing integrations often call it Vertex AI. Its
+                <a href="https://docs.cloud.google.com/gemini/platform/models/beginners-guide">Model Garden</a>
+                also includes partner models such as Claude and open-weight models. Choose it when you need
+                Google Cloud IAM, region controls or
+                <a href="https://cloud.google.com/model-garden/pricing">pay-as-you-go or provisioned capacity</a>.
+                <a href="https://ai.google.dev/gemini-api/docs/pricing">Google AI Studio and the Gemini API</a>
+                provide an API-key route for prototyping, with separate quotas and pricing.
+            </p>
+            <p>
+                <strong>Amazon Bedrock</strong> is the AWS counterpart. It offers models including Claude,
+                Amazon Nova and Meta Llama using AWS credentials and billing. For
+                <a href="https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock">Claude in Amazon Bedrock</a>,
+                inference runs on AWS-managed infrastructure. Compare
+                <a href="https://aws.amazon.com/bedrock/pricing/">on-demand token prices and provisioned options</a>
+                for the exact model and region, and check that your CLI supports the endpoint you plan to use.
+            </p>
+            <p>
                 <strong>Example prices per million tokens, in USD (December 2026):</strong>
                 <a href="https://fireworks.ai/models/deepseek-ai/deepseek-v4p1-flash-1214/">DeepSeek V4.1 Flash 1214 on Fireworks</a>
                 is $0.15 input and $0.60 output. On the
                 <a href="https://developers.openai.com/api/docs/pricing">direct OpenAI API</a>,
-                GPT-6.2 Sol standard short-context rates are $2 input and $10 output. On the
+                GPT-6.2 Sol standard short-context rates are $2 input and $10 output.
+                <a href="https://cloud.google.com/model-garden/pricing">Google Cloud's standard global rate</a>
+                for Gemini Hydrogen is $1.50 input and $7.50 output. On the
                 <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic API</a>,
                 Opus 5.6 is $4 input and $20 output, and Fable 5.2 is $8 input and $40 output.
                 A run that reads 100,000 uncached tokens and generates 10,000 costs about $0.60 at the Opus rate
@@ -273,16 +309,18 @@
                 your monthly electricity cost, and compare that with what you spend on hosted inference.
             </p>
 
-            <h3 class="h5 mt-4">Claude and ChatGPT subscriptions</h3>
+            <h3 class="h5 mt-4">Claude, ChatGPT and Google AI subscriptions</h3>
             <p>
                 Sign in to <a href="https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan">Claude Code with your Claude account</a>
                 or <a href="https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan">Codex with your ChatGPT account</a>
-                to use your plan allowance. For terminal coding, compare which models are included, how often
+                to use your plan allowance. To use a Google AI plan for terminal coding, sign in to Antigravity CLI
+                with your subscribed Google account. Compare which models are included, how often
                 the allowance resets, and what it costs to keep going after you hit a limit.
             </p>
             <p>
                 These are indicative web subscription prices checked in December 2026:
-                <a href="https://claude.com/pricing">Claude prices in US dollars</a> and
+                <a href="https://claude.com/pricing">Claude</a> and
+                <a href="https://antigravity.google/pricing/">Google AI prices in US dollars</a>, and
                 <a href="https://chatgpt.com/pricing/">ChatGPT prices in UK pounds</a>.
                 Check your local checkout for current prices, taxes and availability.
             </p>
@@ -299,6 +337,9 @@
                         <tr><th scope="row">ChatGPT Free / Go</th><td>£0 / about £7/month</td><td>Both include Codex with plan-specific limits. Start here to try it on small tasks.</td></tr>
                         <tr><th scope="row">ChatGPT Plus</th><td>About £20/month</td><td>A starting point for regular Codex use. ChatGPT and Codex can share the allowance, so check the usage dashboard for the limits on your account.</td></tr>
                         <tr><th scope="row"><a href="https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers">ChatGPT Pro</a></th><td>About £89, £200 or £445/month</td><td>Pro 100, 200 and 500 provide progressively larger weekly allowances shared across ChatGPT and Codex, with no five-hour limit on that allowance. Model and speed options vary by tier.</td></tr>
+                        <tr><th scope="row">Google AI Free / Plus</th><td>US$0 for Free; Plus pricing varies by country</td><td>Both use Antigravity's entry-level weekly coding quota with Gemini Helium and Hydrogen. Try Free first if terminal coding is the main reason you are considering Plus.</td></tr>
+                        <tr><th scope="row">Google AI Pro</th><td>About US$20/month</td><td>Paid Pro adds models such as Gemini Neon and Carbon, with a quota that refreshes every five hours, subject to a weekly cap.</td></tr>
+                        <tr><th scope="row">Google AI Ultra</th><td>From about US$100/month</td><td>Higher Antigravity usage limits than Pro. Check the Ultra tier and model availability for your account before upgrading.</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -313,8 +354,9 @@
                 API billing is separate from the CLI allowance. Some plans include monthly API credits, but
                 those credits have their own terms and are not extra Claude Code or Codex subscription allowance.
                 An <code>ANTHROPIC_API_KEY</code> can switch Claude Code to API billing, and Codex also supports
-                signing in with an API key. Use that separate billing path when you need metered usage for scripts
-                or team workloads.
+                signing in with an API key. A Google AI personal plan likewise does not replace billing for
+                Gemini API keys or a Google Cloud project. Use the API billing path when you need metered
+                usage for scripts or team workloads.
             </p>
         </div>
     </div>
