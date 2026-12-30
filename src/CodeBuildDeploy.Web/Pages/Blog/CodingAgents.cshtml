@@ -126,7 +126,7 @@
             </p>
 
             <h2 class="h4 mt-4">Where to run the model</h2>
-            <h3 class="h5 mt-4">Microsoft Foundry and Fireworks AI</h3>
+            <h3 class="h5 mt-4">Managed AI inference platforms</h3>
             <p>
                 <strong>Microsoft Foundry</strong> is a good starting point if your team already manages identity,
                 networking and billing in Azure. You select a model and deployment type, then point the CLI at its
@@ -150,11 +150,35 @@
                 <a href="https://lmstudio.ai/docs">LM Studio</a> or
                 <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>, then connect an agent that supports
                 the local endpoint. With a discrete GPU, <strong>VRAM</strong> is the fast memory on the card; system
-                RAM cannot replace it at the same speed. On Apple silicon, <strong>unified memory</strong> is shared
-                by the CPU, GPU, OS and other applications. CPU-only inference or partial GPU offload can use ordinary
-                <strong>system RAM</strong> (typically DDR4 or DDR5 on a PC), but expect slower generation,
-                especially when a large model spills off the GPU.
+                RAM cannot replace it at the same speed. A <strong>shared or unified memory</strong> system lets the
+                CPU and GPU use the same physical memory pool. The OS and other applications use that pool too.
+                CPU-only inference or partial GPU offload can use ordinary <strong>system RAM</strong> (typically
+                DDR4 or DDR5 on a PC), but expect slower generation, especially when a large model spills off a
+                discrete GPU.
             </p>
+            <ul>
+                <li>
+                    <strong>Apple silicon:</strong> Apple M-series Macs use unified memory shared by the CPU and
+                    GPU. Local runtimes can accelerate inference through Metal; choose the memory configuration
+                    with the model, context and your other applications in mind.
+                </li>
+                <li>
+                    <strong>NVIDIA DGX Spark:</strong> The GB10 pairs an Arm CPU with a Blackwell GPU and
+                    <a href="https://docs.nvidia.com/dgx/dgx-spark/hardware.html">128 GB of unified LPDDR5X memory</a>.
+                    NVIDIA also lists <a href="https://www.nvidia.com/en-us/products/workstations/dgx-spark/">64 GB configurations through participating OEMs</a>.
+                    This is a Linux, CUDA-based option; check that your inference runtime has a compatible Arm64 build.
+                </li>
+                <li>
+                    <strong>AMD Ryzen AI 400 and Ryzen AI Max:</strong> The
+                    <a href="https://www.amd.com/en/products/processors/laptop/ryzen/ai-400-series/amd-ryzen-ai-9-hx-470.html">Ryzen AI 9 HX 470</a>
+                    is a Ryzen AI 400-series chip (Gorgon Point). Its integrated Radeon GPU shares DDR5 or LPDDR5X
+                    system RAM. The Ryzen AI Max+ 395 belongs to the separate Ryzen AI Max 300 series (Strix Halo).
+                    The <a href="https://frame.work/gb/en/desktop">Framework Desktop</a> pairs the 395 with up to
+                    128 GB of shared memory, or offers up to 192 GB with the Max+ PRO 495. Check the memory
+                    configuration and usable GPU allocation on the specific machine, plus
+                    <a href="https://docs.ollama.com/gpu">ROCm or Vulkan support</a> for your runtime and OS.
+                </li>
+            </ul>
             <p>
                 Four-bit weights start at roughly half a byte per parameter before format overhead. A 30B model
                 starts around 15 GB for raw weights alone. Budget extra for the runtime, the
@@ -186,14 +210,46 @@
 
             <h3 class="h5 mt-4">Claude and ChatGPT subscriptions</h3>
             <p>
-                A subscription gives you hosted model access through a supported login. With
-                <a href="https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan">Claude Pro, Max or Ultra</a>,
-                sign in to Claude Code with the subscribed account. Usage limits are shared with Claude, and an
-                <code>ANTHROPIC_API_KEY</code> can switch the CLI to separate API billing. With
-                <a href="https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan">a ChatGPT plan with Codex access</a>,
-                sign in to Codex using ChatGPT; available models and limits depend on the plan.
-                Check the plan's rules for usage, credits and overages. For scripts or team workloads, a metered API
-                key gives you a separate usage and billing path; a subscription login is not a general-purpose API key.
+                Sign in to <a href="https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan">Claude Code with your Claude account</a>
+                or <a href="https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan">Codex with your ChatGPT account</a>
+                to use your plan allowance. For terminal coding, compare which models are included, how often
+                the allowance resets, and what it costs to keep going after you hit a limit.
+            </p>
+            <p>
+                These are indicative web subscription prices checked in December 2026:
+                <a href="https://claude.com/pricing">Claude prices in US dollars</a> and
+                <a href="https://chatgpt.com/pricing/">ChatGPT prices in UK pounds</a>.
+                Check your local checkout for current prices, taxes and availability.
+            </p>
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead>
+                        <tr><th scope="col">Plan</th><th scope="col">Typical price</th><th scope="col">What it means for terminal coding</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><th scope="row">Claude Free</th><td>US$0</td><td>Useful for trying Claude in chat. Claude Code is not included in the Free subscription.</td></tr>
+                        <tr><th scope="row">Claude Pro</th><td>US$20/month or US$200/year</td><td>Includes Claude Code and Opus. Fable uses paid usage credits. Chat and Claude Code share five-hour and weekly limits.</td></tr>
+                        <tr><th scope="row">Claude Max</th><td>US$100/month</td><td>For frequent use: about five times the Pro allowance in both the five-hour and weekly windows. Fable has a separate weekly limit within the plan.</td></tr>
+                        <tr><th scope="row">Claude Ultra</th><td>US$200/month</td><td>For longer sessions: about ten times the Pro weekly allowance and no five-hour limit for verified accounts. Fable still has a separate weekly limit.</td></tr>
+                        <tr><th scope="row">ChatGPT Free / Go</th><td>£0 / about £7/month</td><td>Both include Codex with plan-specific limits. Start here to try it on small tasks.</td></tr>
+                        <tr><th scope="row">ChatGPT Plus</th><td>About £20/month</td><td>A starting point for regular Codex use. ChatGPT and Codex can share the allowance, so check the usage dashboard for the limits on your account.</td></tr>
+                        <tr><th scope="row"><a href="https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers">ChatGPT Pro</a></th><td>About £89, £200 or £445/month</td><td>Pro 100, 200 and 500 provide progressively larger weekly allowances shared across ChatGPT and Codex, with no five-hour limit on that allowance. Model and speed options vary by tier.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>
+                For a team, look at <a href="https://claude.com/pricing">Claude Team</a> and
+                <a href="https://help.openai.com/en/articles/8792828-what-is-chatgpt-business">ChatGPT Business</a>.
+                Both list standard seats around US$20 per person per month with annual billing or US$25 with
+                monthly billing, with higher-usage seats available. Compare the per-seat limits and workspace
+                controls rather than multiplying a personal plan price by the team size.
+            </p>
+            <p>
+                API billing is separate from the CLI allowance. Some plans include monthly API credits, but
+                those credits have their own terms and are not extra Claude Code or Codex subscription allowance.
+                An <code>ANTHROPIC_API_KEY</code> can switch Claude Code to API billing, and Codex also supports
+                signing in with an API key. Use that separate billing path when you need metered usage for scripts
+                or team workloads.
             </p>
         </div>
     </div>
