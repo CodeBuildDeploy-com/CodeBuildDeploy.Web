@@ -29,7 +29,7 @@
                 </p>
             </div>
 
-            <h2 class="h4 mt-4">Three terminal coding agents</h2>
+            <h2 class="h4 mt-4">Terminal coding agents</h2>
             <h3 class="h5 mt-4">OpenCode</h3>
             <p>
                 Run <code>opencode</code> from the repository. In OpenCode V2, use <code>/connect</code> to connect a
@@ -69,10 +69,16 @@
 
             <h2 class="h4 mt-4">Which language models are best for coding?</h2>
             <p>
-                Start with a fast, capable model for routine edits and move up to a stronger reasoning model when
-                several files or systems have to change together. The examples below were checked in December 2026.
-                They are a shortlist by use case: the model, the agent's tools, the context you supply and the
-                repository's tests all affect the result.
+                Start with a model you trust to handle most changes in your repository. Save the models that cost
+                more or take longer for problems that need extra reasoning. The examples below were checked in
+                December 2026. They are a shortlist by use case: the model, the agent's tools, the context you supply
+                and the repository's tests all affect the result.
+            </p>
+            <p>
+                Several models below use a <strong>mixture of experts (MoE)</strong>. In an MoE layer, a router
+                selects a subset of the model's expert networks for each token. That reduces computation per token
+                compared with using all of the experts at once, but the serving system still needs access to all
+                their weights. That's why model cards often list both total and active parameters.
             </p>
             <div class="table-responsive">
                 <table class="table table-bordered align-middle">
@@ -82,8 +88,8 @@
                     <tbody>
                         <tr>
                             <th scope="row"><a href="https://platform.claude.com/docs/en/models/overview">Anthropic Claude</a></th>
-                            <td>Sonnet 5.6 is a balanced starting point for everyday changes and reviews. Try Opus 5.6 for multi-file refactors or tasks that need several rounds of investigation.</td>
-                            <td>Opus costs more per API token than Sonnet. Budget for long tool loops, and check plan limits if using Claude Code through a subscription.</td>
+                            <td>Opus 5.6 is my default for most coding work. I haven't found Sonnet 5.6 as reliable on my coding tasks. I reach for Fable 5.2 when I need extra reasoning, such as debugging a problem that spans several systems.</td>
+                            <td>Sonnet costs less per API token than Opus, and Fable costs more than either. Check whether your Claude Code plan includes Fable and what usage limits apply.</td>
                         </tr>
                         <tr>
                             <th scope="row"><a href="https://developers.openai.com/codex/models">OpenAI GPT</a></th>
@@ -93,22 +99,22 @@
                         <tr>
                             <th scope="row"><a href="https://www.llama.com/models/llama-4/">Meta Llama</a></th>
                             <td>Llama 4 Scout and Maverick are open-weight generalists with text and image input. Try them if you need a model you can host yourself and want coding alongside other tasks.</td>
-                            <td>These are large models even though only a subset of parameters is active per token. Check the licence, runtime support and tool reliability before adopting one as your main coding model.</td>
+                            <td>Both are MoE models. Scout, for example, has 109B total parameters and 17B active per token. Check the licence, runtime support and tool reliability before adopting either as your main coding model.</td>
                         </tr>
                         <tr>
                             <th scope="row"><a href="https://api-docs.deepseek.com/">DeepSeek</a></th>
                             <td>Try the V4.1 Flash family for everyday coding and V4 Pro where your provider offers it for harder debugging. Flash is a useful option when serving cost matters.</td>
-                            <td>Model versions, tool support and availability vary across hosts. Compare total tokens and elapsed time on a real task: a low token price does not guarantee a cheap run.</td>
+                            <td>V4.1 Flash and V4 Pro use MoE. <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro">V4 Pro</a> has 1.6T total parameters with 49B active per token, so serving it still takes substantial memory. Model versions and tool support vary by host.</td>
                         </tr>
                         <tr>
                             <th scope="row"><a href="https://github.com/QwenLM/Qwen3-Coder">Qwen</a></th>
                             <td>Qwen3-Coder-30B-A3B-Instruct is a practical quantised local candidate; Qwen3-Coder-Next is an option on a larger machine. Both target coding workflows.</td>
-                            <td>Coder-Next has 80B total parameters despite activating about 3B per token. Verify that the runtime uses the right chat template and tool parser for the exact checkpoint.</td>
+                            <td>Both are MoE models. The 30B variant has 30.5B total and 3.3B active per token; Coder-Next has 80B total and about 3B active. Check that the runtime uses the right chat template and tool parser for the exact checkpoint.</td>
                         </tr>
                         <tr>
                             <th scope="row"><a href="https://platform.kimi.ai/docs/get-your-api-key">Moonshot Kimi</a></th>
                             <td>Try Kimi K3.1 Pro for longer coding tasks with many tool calls, or K3.2 Flash for faster routine work and higher-volume runs.</td>
-                            <td>The Pro and Flash versions have different price and latency profiles. Check provider support for the model and test how it handles long transcripts, tool calls and retries.</td>
+                            <td>K3.1 Pro and K3.2 Flash both use MoE. <a href="https://fireworks.ai/models/fireworks/kimi-k3p1-pro/">K3.1 Pro</a> has about 2.8T total parameters and 104B active per token. The two versions differ in price and latency, so test them on the same tool-heavy task.</td>
                         </tr>
                     </tbody>
                 </table>
@@ -173,8 +179,9 @@
                 For CPU inference or offload, 32 GB of system RAM is a useful starting point for smaller models,
                 64 GB gives a 30–32B model more room, and 96–128 GB is a more practical budget for experimenting
                 with 70–80B. Capacity only tells you whether the model fits. Memory bandwidth and context size
-                determine whether it feels responsive. Size mixture-of-experts models from their total weights,
-                not their active parameter count, and start with a short context before opening a large repository.
+                determine whether it feels responsive. For MoE models, budget from the size of the full quantised
+                checkpoint. For example, Qwen3-Coder-Next belongs in the 80B memory range even though it activates
+                about 3B parameters per token. Start with a short context before opening a large repository.
             </p>
 
             <h3 class="h5 mt-4">Claude and ChatGPT subscriptions</h3>
