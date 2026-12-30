@@ -128,20 +128,67 @@
             <h2 class="h4 mt-4">Where to run the model</h2>
             <h3 class="h5 mt-4">Managed AI inference platforms</h3>
             <p>
-                <strong>Microsoft Foundry</strong> is a good starting point if your team already manages identity,
-                networking and billing in Azure. You select a model and deployment type, then point the CLI at its
-                inference endpoint. Standard, Global Standard and Data Zone Standard are pay-per-token options where
-                supported, with different processing boundaries; provisioned deployments reserve throughput. Check
-                <a href="https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types">deployment types</a>
-                and regional availability for the model before relying on a particular quota or data location.
+                <strong>Microsoft Foundry</strong> brings model deployments, Azure identity and billing together.
+                For OpenAI GPT models, point a compatible CLI at your
+                <a href="https://learn.microsoft.com/en-us/azure/foundry/openai/api-version-lifecycle">Azure OpenAI endpoint</a>
+                and use the deployment name. Standard, Global Standard and Data Zone Standard charge by token
+                where supported, with different processing boundaries. Provisioned throughput reserves capacity
+                and is priced by provisioned throughput units (PTUs).
+                Check <a href="https://azure.microsoft.com/en-us/pricing/details/azure-openai/">Azure OpenAI pricing</a>
+                for the model, region and deployment type you intend to use.
             </p>
             <p>
                 <strong>Fireworks AI</strong> provides a managed OpenAI-compatible inference API with a
                 <a href="https://fireworks.ai/models?deployment=serverless">serverless model catalogue</a>. For a
-                serverless model, use its published model ID and pay for usage without provisioning GPUs.
-                A model marked as on-demand only needs a dedicated deployment. Fireworks is useful for trying several
-                model families behind one endpoint. Check current availability, rate limits and data-handling terms
-                before sending repository content to either host.
+                serverless model, use its published model ID and pay by token. The catalogue includes open-weight
+                models such as DeepSeek and OpenAI's GPT-OSS. GPT-OSS is a separate model family from the hosted GPT
+                models used by Codex. Dedicated on-demand deployments are
+                <a href="https://fireworks.ai/pricing">billed per GPU-second</a> rather than per token.
+            </p>
+            <p>
+                <strong>Example prices per million tokens, in USD (December 2026):</strong>
+                <a href="https://fireworks.ai/models/deepseek-ai/deepseek-v4p1-flash-1214/">DeepSeek V4.1 Flash 1214 on Fireworks</a>
+                is $0.15 input and $0.60 output. On the
+                <a href="https://developers.openai.com/api/docs/pricing">direct OpenAI API</a>,
+                GPT-6.2 Sol standard short-context rates are $2 input and $10 output. On the
+                <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic API</a>,
+                Opus 5.6 is $4 input and $20 output, and Fable 5.2 is $8 input and $40 output.
+                A run that reads 100,000 uncached tokens and generates 10,000 costs about $0.60 at the Opus rate
+                before tool or other charges. Compare actual usage per task, including cached input and repeated
+                tool calls, because agents can use different amounts of context to complete the same change.
+            </p>
+
+            <h4 class="h6 mt-4">Claude in Foundry: the endpoint and the host are separate choices</h4>
+            <p>
+                Foundry serves Claude through an <a href="https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-claude">Anthropic Messages endpoint</a>,
+                separate from the Azure OpenAI endpoint. Claude Code can use its
+                <a href="https://code.claude.com/docs/en/microsoft-foundry">Foundry integration</a> with Azure credentials.
+                Both hosting options are billed through Azure Marketplace in Claude Consumption Units at Anthropic's
+                standard model and feature rates before any negotiated discounts or deployment-specific premiums.
+                The direct Anthropic API uses Anthropic credentials and billing instead; services such as Amazon
+                Bedrock and Google Cloud have their own endpoints, model availability and feature support.
+            </p>
+            <ul>
+                <li>
+                    <strong>Hosted on Azure:</strong> Anthropic operates the service on Azure infrastructure.
+                    Inference and retained prompt or completion content stay on Azure under Anthropic's data terms.
+                    Some models offer US Data Zone Standard, which keeps inference in the US and currently adds
+                    a 10% premium. Some Anthropic API features, including the Files API and server-side code
+                    execution, are unavailable with this hosting option.
+                </li>
+                <li>
+                    <strong>Hosted on Anthropic infrastructure:</strong> Azure still provides the Foundry endpoint and
+                    Marketplace billing, while inference runs on Anthropic infrastructure. This option uses Global
+                    Standard. At the time of writing, Foundry lists Opus 5.6 and Fable 5.2 only in this variant.
+                    If you need inference on Azure, check the
+                    <a href="https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry">model and hosting matrix</a>:
+                    Opus 5.5 and Sonnet 5.6 are examples with an Azure-hosted option.
+                </li>
+            </ul>
+            <p>
+                Check the <a href="https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-from-partners">Marketplace terms and subscription eligibility</a>
+                as well. Azure credits from offers such as Visual Studio Enterprise, Student and Free cannot be
+                used to purchase Marketplace SaaS offers.
             </p>
 
             <h3 class="h5 mt-4">Local inference: GPU VRAM, unified memory and system RAM</h3>
@@ -206,6 +253,22 @@
                 determine whether it feels responsive. For MoE models, budget from the size of the full quantised
                 checkpoint. For example, Qwen3-Coder-Next belongs in the 80B memory range even though it activates
                 about 3B parameters per token. Start with a short context before opening a large repository.
+            </p>
+
+            <h4 class="h6 mt-4">Upfront costs for local inference</h4>
+            <p>
+                If your current GPU or shared-memory machine fits the model, you can try local inference without
+                buying hardware. For an existing desktop, price the GPU upgrade and check whether it also needs
+                a new power supply or case. For a dedicated machine, compare configurations by memory: in
+                December 2026, the <a href="https://frame.work/gb/en/products/desktop-diy-amd-aimax300/configuration/new">UK Framework Desktop DIY configurator</a>
+                listed about £1,270 for 32 GB, £1,960 for 64 GB and £3,450 for 128 GB, before optional storage
+                and accessories. These are examples for one product line; check current prices and stock.
+            </p>
+            <p>
+                A fully local model has no hosted per-token charge, but the hardware still costs money to buy and
+                run. At 250 W measured at the wall and a tariff of 25p per kWh, an hour of inference costs about
+                6p in electricity. Divide the purchase price over the months you expect to use the machine, add
+                your monthly electricity cost, and compare that with what you spend on hosted inference.
             </p>
 
             <h3 class="h5 mt-4">Claude and ChatGPT subscriptions</h3>
