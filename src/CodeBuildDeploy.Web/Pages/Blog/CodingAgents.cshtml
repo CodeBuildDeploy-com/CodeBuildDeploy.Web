@@ -18,8 +18,10 @@
                 <p>
                     Give the agent a task with a finish line. For example: “Add CSV export to the existing report command.
                     Preserve the current console output and use the existing CSV library. Run the report tests and summarise
-                    the diff.” Start by asking it to inspect the code and outline the change. Then let it edit and test on
-                    a branch, review the diff yourself, and check what actually ran before merging.
+                    the diff.” Start by asking it to inspect the code and outline the change. With
+                    <a asp-page="/Blog/ViewBlogEntry" asp-route-urlSlug="TrunkBasedDev">trunk-based development</a>,
+                    have the agent make and test the change for a small, short-lived pull request (PR).
+                    Review the diff yourself and check what actually ran before merging to trunk.
                 </p>
                 <p>
                     A test result is better evidence than the agent saying it is done. Keep shell, network and write
